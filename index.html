@@ -642,6 +642,74 @@ dialog.tf::backdrop{background:rgba(0,0,0,.45)}
 .tf-drop{padding:20px;border:1.5px dashed var(--line-strong);border-radius:14px;text-align:center;font-size:13.5px;color:var(--text-2);cursor:pointer}
 @media (max-width:620px){.tf-zuo{grid-template-columns:1fr;gap:3px}.tf-zuo label{margin-top:6px}}
 </style>
+<script>
+/* ═══ WBBeispiel-Start: Band „Beispieldaten“ – gleich in allen Werkzeugen ═══
+   Solange kein eigener Bestand geladen ist, zeigt das Werkzeug erfundene
+   Beispieldaten, damit man seine Absicht sofort sieht. Dieses Band macht das
+   unübersehbar: unten links (die Mitte gehört dem Dock), bernsteinfarben, mit „Eigene Daten laden“ und
+   „Ausblenden“. Beispieldaten landen nie im echten Speicher.
+   WBBeispiel.setzen(an, { laden:fn, leeren:fn, text:'…' }) – idempotent,
+   darf bei jedem Zeichnen aufgerufen werden. Im Schaufenster (ohne Lizenz)
+   sagt das Lizenzband dasselbe; dann bleibt dieses Band weg. */
+(function () {
+  'use strict';
+  if (window.WBBeispiel) return;
+  var el = null, o = {};
+  function stil() {
+    if (document.getElementById('wbb-stil')) return;
+    var st = document.createElement('style'); st.id = 'wbb-stil';
+    st.textContent =
+      '.wbb{position:fixed;left:14px;bottom:14px;z-index:2147482000;' +
+      'display:flex;align-items:center;gap:10px;white-space:nowrap;justify-content:center;max-width:calc(50vw - 160px);' +
+      'padding:7px 8px 7px 14px;border-radius:999px;font:600 12.5px/1.25 var(--display,system-ui,sans-serif);' +
+      'color:#1A1204;background:var(--amber,var(--accent,#F2B33D));' +
+      'box-shadow:0 10px 30px -10px rgba(0,0,0,.55),0 0 0 3px color-mix(in srgb,var(--amber,var(--accent,#F2B33D)) 28%,transparent)}' +
+      '.wbb .wbb-p{width:8px;height:8px;border-radius:50%;background:#1A1204;flex:none;animation:wbbP 1.8s ease-in-out infinite}' +
+      '.wbb b{letter-spacing:.08em;text-transform:uppercase;font-size:11.5px}' +
+      '.wbb .wbb-t{font-weight:500;opacity:.85;overflow:hidden;text-overflow:ellipsis;min-width:0}' +
+      '.wbb b,.wbb button,.wbb .wbb-p{flex:none}' +
+      '.wbb button{font:inherit;font-size:12px;cursor:pointer;border-radius:999px;padding:5px 11px;min-height:26px;' +
+      'border:1px solid rgba(26,18,4,.35);background:rgba(255,255,255,.28);color:#1A1204}' +
+      '.wbb button:hover{background:rgba(255,255,255,.5)}' +
+      '.wbb button.wbb-h{background:#1A1204;color:var(--amber,var(--accent,#F2B33D));border-color:transparent}' +
+      '@keyframes wbbP{50%{opacity:.25}}' +
+      '@media (max-width:1100px){.wbb .wbb-t{display:none}}' +
+      '@media (max-width:760px){.wbb{max-width:calc(100vw - 28px);bottom:84px}}' +
+      '@media print{.wbb{display:none}}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function schaufenster() {
+    try { return !!(window.WBTor && WBTor.beispiel && WBTor.beispiel()); } catch (e) { return false; }
+  }
+  function bauen() {
+    stil();
+    el = document.createElement('div');
+    el.className = 'wbb'; el.setAttribute('role', 'status');
+    el.innerHTML = '<span class="wbb-p" aria-hidden="true"></span><b>Beispieldaten</b>' +
+      '<span class="wbb-t"></span>' +
+      '<button type="button" class="wbb-h" data-wbb="laden">Eigene Daten laden</button>' +
+      '<button type="button" data-wbb="leeren" title="Beispiel ausblenden und leer beginnen">Ausblenden</button>';
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-wbb]'); if (!b) return;
+      var f = o[b.getAttribute('data-wbb')]; if (typeof f === 'function') f();
+    });
+    document.body.appendChild(el);
+  }
+  function setzen(an, opt) {
+    o = opt || o || {};
+    if (an && schaufenster()) an = false;
+    if (!an) { if (el) { el.remove(); el = null; } return; }
+    if (!document.body) { document.addEventListener('DOMContentLoaded', function () { setzen(an, o); }, { once: true }); return; }
+    if (!el) bauen();
+    var t = o.text || 'erfunden, zeigt, wofür das Werkzeug da ist · wird nicht gespeichert';
+    el.querySelector('.wbb-t').textContent = t; el.title = 'Beispieldaten: ' + t;
+    el.querySelector('[data-wbb="laden"]').hidden = typeof o.laden !== 'function';
+    el.querySelector('[data-wbb="leeren"]').hidden = typeof o.leeren !== 'function';
+  }
+  window.WBBeispiel = { setzen: setzen, an: function () { return !!el; } };
+})();
+/* ═══ WBBeispiel-Ende ═══ */
+</script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i class="g1"></i><i class="g2"></i></div>
@@ -6120,6 +6188,12 @@ if(TB){
 /* Kopfzeile: woher Wirkkette und Requirements stammen */
 (function(){const b=document.getElementById("quelleBadge");if(!b)return;const t=[];if(SP)t.push("Schaltplan");if(AB&&AB.genutzt)t.push("Anforderungsbuch");if(TB)t.push("eigene Tests");
   if(t.length){b.textContent=t.join(" + ");b.title=TB?"Testfälle aus "+(TB.datei||"eigener Datei"):"Tests weiterhin Beispieldaten"}})();
+/* Alles noch Beispiel (keine Wirkkette, keine Requirements, keine eigenen Tests):
+   deutlich kennzeichnen. Eigene Daten kommen aus Schaltplan, Anforderungsbuch
+   oder dem Testfall-Import und ersetzen das Beispiel. */
+try{if(window.WBBeispiel)WBBeispiel.setzen(!SP&&!TB&&!(AB&&AB.genutzt),{
+  text:"erfundene Abgasnachbehandlung · eigene Wirkkette, Requirements und Testfälle ersetzen sie",
+  laden:()=>{const b=document.getElementById("tfBtn");if(b)b.click()}})}catch(e){}
 /* Rückmeldung für den Kontor: was hier angekommen ist. Ein Zähler, kein Bestand. */
 if(!NUR_BSP)try{localStorage.setItem("wb-testcasemanager-stand",JSON.stringify({updated:new Date().toISOString(),
   wirkkette:{quelle:SP?"schaltplan":"beispiel",komponenten:COMPS.length,cluster:CLUSTERS.length,stand:SP?SP.updated:null},
