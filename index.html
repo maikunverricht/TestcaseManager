@@ -33,6 +33,8 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
 .main.dz .dz-knopf{position:static;width:100%;height:auto;min-height:200px;border:0;border-radius:0;background:transparent;writing-mode:vertical-rl;font-size:12px;font-weight:700;letter-spacing:.06em;gap:6px}
 @media (max-width:1060px){.dz-knopf{display:none!important}.main.dz{grid-template-columns:minmax(0,1fr)}.main.dz>.eval>*{display:revert!important}}
 
+/* 18.12.2026 (Maik, Review): Hinweis „Beispieldaten“ nur einmal – solange das gelbe Band steht, ruht das Abzeichen */
+body:has(> .wbb) .badge.bsp{display:none!important}
 /* ── Im Arbeitsplatz (html.im-ap, seit 18.12.2026): schmale Leiste nur mit den eigenen Knöpfen ── */
 html.im-ap .nav .brand,html.im-ap .nav .nav-tag,html.im-ap .nav .clock,html.im-ap .nav #themeBtn,
 html.im-ap .nav a[href*="WerkbankUnverricht"],html.im-ap .nav [data-wb-lizenz]{display:none!important}
@@ -726,7 +728,7 @@ dialog.tf::backdrop{background:rgba(0,0,0,.45)}
   <div class="nav-in">
     <span class="brand"><span class="mark" aria-hidden="true"><svg viewBox="15 5 90 102"><path d="M26,16 V62 A34,34 0 0 0 94,62 V16" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="64" r="18.5" fill="var(--amber)"/></svg></span><b>TestcaseManager</b></span>
     <div class="nav-r">
-      <span class="badge hide-sm" id="quelleBadge">Beispieldaten</span>
+      <span class="badge hide-sm bsp" id="quelleBadge">Beispieldaten</span>
       <button class="pill" id="tfBtn" type="button">Testfälle</button>
       <a class="pill hide-sm" href="https://maikunverricht.github.io/WerkbankUnverricht/" target="_blank" rel="noopener">Werkbank ↗</a>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell/Dunkel umschalten">
@@ -6196,7 +6198,7 @@ if(TB){
 }
 /* Kopfzeile: woher Wirkkette und Requirements stammen */
 (function(){const b=document.getElementById("quelleBadge");if(!b)return;const t=[];if(SP)t.push("Schaltplan");if(AB&&AB.genutzt)t.push("Anforderungsbuch");if(TB)t.push("eigene Tests");
-  if(t.length){b.textContent=t.join(" + ");b.title=TB?"Testfälle aus "+(TB.datei||"eigener Datei"):"Tests weiterhin Beispieldaten"}})();
+  if(t.length){b.classList.remove("bsp");b.textContent=t.join(" + ");b.title=TB?"Testfälle aus "+(TB.datei||"eigener Datei"):"Tests weiterhin Beispieldaten"}})();
 /* Alles noch Beispiel (keine Wirkkette, keine Requirements, keine eigenen Tests):
    deutlich kennzeichnen. Eigene Daten kommen aus Schaltplan, Anforderungsbuch
    oder dem Testfall-Import und ersetzen das Beispiel. */
@@ -6424,7 +6426,7 @@ function summaries(){
 /* ===== Anzeige ===== */
 function renderStats(){
   const cf=FLOWS.filter(f=>f.cross&&f.kind!=="phys"),cov=cf.filter(f=>COV.get(f).length).length;
-  $("#stats").innerHTML=(SP?`<span class="badge" title="Wirkkette aus dem Schaltplan${SP.dateien?", "+SP.dateien+" Dateien":""}">Schaltplan</span>`:"")+(AB&&AB.genutzt?`<span class="badge" title="Requirements aus dem Anforderungsbuch${AB.ohne?`, ${AB.ohne} ohne passende Komponente nicht übernommen`:""}">Anforderungsbuch · ${esc(AB.stand||"")}</span>`:'<span class="badge"'+(AB?` title="Anforderungsbuch: ${AB.gesamt} Requirements, keines passt zu einer Komponente der Wirkkette"`:"")+'>Beispieldaten</span>')+
+  $("#stats").innerHTML=(SP?`<span class="badge" title="Wirkkette aus dem Schaltplan${SP.dateien?", "+SP.dateien+" Dateien":""}">Schaltplan</span>`:"")+(AB&&AB.genutzt?`<span class="badge" title="Requirements aus dem Anforderungsbuch${AB.ohne?`, ${AB.ohne} ohne passende Komponente nicht übernommen`:""}">Anforderungsbuch · ${esc(AB.stand||"")}</span>`:'<span class="badge bsp"'+(AB?` title="Anforderungsbuch: ${AB.gesamt} Requirements, keines passt zu einer Komponente der Wirkkette"`:"")+'>Beispieldaten</span>')+
     `<span class="stat"><b>${COMPS.length}</b> Komponenten in <b>${CLUSTERS.length}</b> Clustern</span>`+
     `<span class="stat"><b>${REQS.length}</b> SW-Requirements, <b>${chgReqs().length}</b> geändert seit ${PREV}</span>`+
     `<span class="stat"><b>${KTESTS.length}</b> Komponenten-, <b>${CTESTS.length}</b> Cluster-, <b>${TESTS.length}</b> Systemtests</span>`+
@@ -7405,21 +7407,23 @@ if(window.WBTor&&WBTor.start)WBTor.start(function(){
 /* WBMarke · Prozessmarke für die Produktiv-Werkzeuge (seit 19.11.2026, Design-Check Maßnahme 1).
    Eine schmale Kopfzeile: welcher Schritt im V, welches Issue aktiv ist (wb-aktiver-auftrag),
    Status des Schritts aus der Lesekopie des KapazitätenPlaners, Link zum nächsten Schritt.
-   Nummern und Namen wie im Kontor-V. Liest nur, schreibt nur die Reiter-Vorwahl des Ziels.
+   Nummern und Namen wie die Schritte im Produktiv-Dashboard des Arbeitsplatzes. Liest nur, schreibt nur die Reiter-Vorwahl des Ziels.
    Aufruf: WBMarke.start({ werkzeug:'schaltplan', ziel:'main', schritt:function(){ return '2'; } }) */
 (function(){
   'use strict';
   var S = {
-    kp:   { nr:'0', name:'Einplanen',            swe:'',      wz:'KapazitätenPlaner', kp:'EIN' },
-    '1':  { nr:'①', name:'Systemanforderungen',  swe:'SWE.1', wz:'Anforderungsbuch',  kp:'SWE.1', id:'anforderungsbuch', tab:'auftraege/system' },
-    '2':  { nr:'②', name:'Wirkkettenanalyse',    swe:'SWE.2', wz:'Schaltplan',        kp:'SWE.2', id:'schaltplan', tab:'arch' },
-    '3':  { nr:'③', name:'SW-Anforderungen',     swe:'SWE.1', wz:'Anforderungsbuch',  kp:'SWE.1', id:'anforderungsbuch', tab:'auftraege/software' },
-    '4':  { nr:'④', name:'Funktionsebene',       swe:'SWE.2', wz:'Schaltplan',        kp:'SWE.2', id:'schaltplan', tab:'fn' },
-    '5':  { nr:'⑤', name:'Feinentwurf',          swe:'SWE.3', wz:'Funktionsentwurf',  kp:'SWE.3', id:'funktionsentwurf' },
-    '5r': { nr:'⑤', name:'Review Funktionsentwurf', swe:'SWE.3', wz:'CodeCompare',    kp:'SWE.3', id:'codecompare' },
-    swe4: { nr:'',  name:'Unit-/Weakspottest',   swe:'SWE.4', wz:'TestcaseManager',   kp:'SWE.4', id:'testcasemanager', tab:'komponente' },
-    swe5: { nr:'',  name:'Integrationstest',     swe:'SWE.5', wz:'TestcaseManager',   kp:'SWE.5', id:'testcasemanager', tab:'cluster' },
-    swe6: { nr:'',  name:'Qualifikation',        swe:'SWE.6', wz:'TestcaseManager',   kp:'SWE.6', id:'testcasemanager', tab:'system' },
+    /* Seit 18.12.2026 (Maik, Review „eine Nummerierung“): Nummern und Namen wie die Schritte 1–11
+       im Ablauf des Produktiv-Dashboards (Arbeitsplatz, VF_SCHRITTE). Eingang, Einplanen und Abschluss ohne Nummer. */
+    kp:   { nr:'',  name:'Einplanen',            swe:'',      wz:'KapazitätenPlaner', kp:'EIN' },
+    '1':  { nr:'③', name:'System L1·L2',         swe:'SWE.1', wz:'Anforderungsbuch',  kp:'SWE.1', id:'anforderungsbuch', tab:'auftraege/system' },
+    '2':  { nr:'④', name:'Wirkkette',            swe:'SWE.2', wz:'Schaltplan',        kp:'SWE.2', id:'schaltplan', tab:'arch' },
+    '3':  { nr:'⑤', name:'Interfaces L3·L4',     swe:'SWE.1', wz:'Anforderungsbuch',  kp:'SWE.1', id:'anforderungsbuch', tab:'auftraege/software' },
+    '4':  { nr:'⑥', name:'Funktionen im Cluster', swe:'SWE.2', wz:'Schaltplan',       kp:'SWE.2', id:'schaltplan', tab:'fn' },
+    '5':  { nr:'⑦', name:'Feinentwurf',          swe:'SWE.3', wz:'Funktionsentwurf',  kp:'SWE.3', id:'funktionsentwurf' },
+    '5r': { nr:'⑦', name:'Review Funktionsentwurf', swe:'SWE.3', wz:'CodeCompare',  kp:'SWE.3', id:'codecompare' },
+    swe4: { nr:'⑨', name:'Unit-/Weakspottest',   swe:'SWE.4', wz:'TestcaseManager',   kp:'SWE.4', id:'testcasemanager', tab:'komponente' },
+    swe5: { nr:'⑩', name:'Integrationstest',     swe:'SWE.5', wz:'TestcaseManager',   kp:'SWE.5', id:'testcasemanager', tab:'cluster' },
+    swe6: { nr:'⑪', name:'Qualifikation',        swe:'SWE.6', wz:'TestcaseManager',   kp:'SWE.6', id:'testcasemanager', tab:'system' },
     abs:  { nr:'',  name:'Abschluss',            swe:'',      wz:'KapazitätenPlaner', kp:'ABS', id:'kapazitaetenplaner' },
     ist:  { nr:'',  name:'Projektführung · Ist', swe:'',      wz:'Auswertung' }
   };
@@ -7484,7 +7488,7 @@ if(window.WBTor&&WBTor.start)WBTor.start(function(){
       var href = w && w.id && REPO[w.id] ? '../' + REPO[w.id] + '/' + (w.id === 'anforderungsbuch' && w.tab ? '#' + w.tab : '') : '';
       el.innerHTML =
         '<span class="wbm-s"' + (f ? ' title="Schritt ' + esc(f[1]) + ' (KapazitätenPlaner)"' : '') + '><span class="wbm-d" style="background:' + (f ? f[0] : 'transparent') + ';' + (f ? '' : 'border:1px solid currentColor;opacity:.5') + '"></span><b>' + esc(marke(s)) + '</b></span>'
-        + '<span class="wbm-i">' + (ak && ak.id ? '<code>' + esc(ak.id) + '</code> ' + esc(ak.titel || '') + (f ? ' · ' + esc(f[1]) : '') : '<span class="wbm-k">kein aktives Issue – im Kontor oder KapazitätenPlaner wählen</span>') + '</span>'
+        + '<span class="wbm-i">' + (ak && ak.id ? '<code>' + esc(ak.id) + '</code> ' + esc(ak.titel || '') + (f ? ' · ' + esc(f[1]) : '') : '<span class="wbm-k">kein aktives Issue – ' + (/[?&]im=arbeitsplatz(&|$)/.test(location.search) ? 'an der Uhr im Produktiv-Dashboard wählen' : 'im Kontor oder KapazitätenPlaner wählen') + '</span>') + '</span>'
         + (w ? (href ? '<a href="' + esc(href) + '" data-wbm-weiter="' + esc(WEITER[k]) + '">weiter: ' + esc(marke(w)) + ' →</a>' : '<span class="wbm-k">weiter: ' + esc(marke(w)) + '</span>') : '');
       var a = el.querySelector('a[data-wbm-weiter]'); if (a) a.addEventListener('click', function(e){ oeffnen(w, e); });
     }
