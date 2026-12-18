@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<script>/* Im Arbeitsplatz eingebettet (?im=arbeitsplatz, seit 18.12.2026, Maik): keine eigene Kopfzeile – Marke, Uhrzeit, Hell/Dunkel, Lizenz und Werkbank führt dort der Arbeitsplatz; hier bleiben nur die eigenen Knöpfe als schmale Leiste. */try{if(/[?&]im=arbeitsplatz(&|$)/.test(location.search)&&window.parent!==window){document.documentElement.classList.add("im-ap");/* Hell/Dunkel stellt dann der Arbeitsplatz um – hier folgen */addEventListener("storage",function(e){if((e.key==="wb-theme"||e.key==="wb-cockpit-theme")&&(e.newValue==="light"||e.newValue==="dark"))document.documentElement.setAttribute("data-theme",e.newValue);});}}catch(e){}</script>
 <!-- Keine Verbindung nach außen: der Browser blockiert jede externe Anfrage -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -31,6 +32,13 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
 .dz-knopf{position:absolute;top:8px;left:-12px;z-index:3;width:24px;height:48px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface,#fff);color:var(--text);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;padding:0}
 .main.dz .dz-knopf{position:static;width:100%;height:auto;min-height:200px;border:0;border-radius:0;background:transparent;writing-mode:vertical-rl;font-size:12px;font-weight:700;letter-spacing:.06em;gap:6px}
 @media (max-width:1060px){.dz-knopf{display:none!important}.main.dz{grid-template-columns:minmax(0,1fr)}.main.dz>.eval>*{display:revert!important}}
+
+/* ── Im Arbeitsplatz (html.im-ap, seit 18.12.2026): schmale Leiste nur mit den eigenen Knöpfen ── */
+html.im-ap .nav .brand,html.im-ap .nav .nav-tag,html.im-ap .nav .clock,html.im-ap .nav #themeBtn,
+html.im-ap .nav a[href*="WerkbankUnverricht"],html.im-ap .nav [data-wb-lizenz]{display:none!important}
+html.im-ap .nav-in{width:max-content;max-width:100%;margin-right:0;height:44px;padding:0 5px;gap:6px}
+html.im-ap .nav-r{margin-left:0}
+html.im-ap .nav:not(:has(.nav-r > :not([hidden]):not(.clock):not(#themeBtn):not([href*="WerkbankUnverricht"]):not([data-wb-lizenz]))){display:none}
 </style>
 <style>
 /* Layout: Werkbank-Auftritt wie im Schaltplan — Glasleiste oben, kompakte Kopfzeile, Auswahlkarte,
@@ -5805,6 +5813,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     b.type = 'button';
     b.className = cfg.fussKlasse || 'pill sm';
     b.textContent = lage && lage.status === 'frei' ? 'Lizenz' : 'Freischalten';
+    b.setAttribute('data-wb-lizenz', '');   /* im Arbeitsplatz ausgeblendet (html.im-ap) */
     b.addEventListener('click', dialogAuf);
     /* Vor den letzten Eintrag – der ist in allen Werkzeugen der Verweis
        nach draußen, und davor gehört der Lizenzknopf hin. */
