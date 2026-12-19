@@ -740,6 +740,110 @@ dialog.tf::backdrop{background:rgba(0,0,0,.45)}
 })();
 /* ═══ WBBeispiel-Ende ═══ */
 </script>
+<script>/* ═══ WBBefund-Block */
+/* WBBefund · Befund mit einem Tipp festhalten (seit 19.12.2026, Maik).
+   Ein Knopf „⚑“ direkt am Befund (Lücke im Anforderungsbuch, fehlgeschlagener Test im TestcaseManager)
+   öffnet zwei Wege: „Als Notiz“ legt eine To-do-Schnellnotiz am Issue ab (wb-schnellnotizen, landet im Notizbuch),
+   „Als Workitem“ merkt ein Workitem am Issue vor (wb-produktiv-zuordnung mit befund; der KapazitätenPlaner legt es an,
+   ab v3.77.0). Beides mit Verweis auf die Stelle. Im Beispielmodus wird nichts gespeichert.
+   Aufruf: WBBefund.knopf({ text:'L1 ohne muss/soll', ref:'RQ-12', k:'SWE.1', iid:'optional', link:'#auftraege/system' }) -> HTML */
+(function(){
+  'use strict';
+  var NOTIZ = 'wb-schnellnotizen', VERLAUF = 'wb-schnellnotizen-verlauf', VORMERK = 'wb-produktiv-zuordnung',
+      KP = 'wb-kapazitaetenplaner-auftraege', AKT = 'wb-aktiver-auftrag', FEST = 'wb-befunde-fest';
+  function lies(k, d){ try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function werkzeug(){ return (window.WBVerlauf && WBVerlauf.werkzeug) || (document.title.split('·')[0] || '').trim() || 'Werkzeug'; }
+  function hash(s){ var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+  function idVon(o){ return 'bf-' + hash(werkzeug() + '|' + (o.ref || '') + '|' + (o.text || '')); }
+  function beispiel(){ return document.documentElement.classList.contains('wbb-an') || !!(window.WBTor && WBTor.beispiel && (function(){ try { return WBTor.beispiel(); } catch (e) { return false; } })()); }
+  function issue(iid){
+    var kp = lies(KP, null), l = kp && Array.isArray(kp.auftraege) ? kp.auftraege : [], ak = lies(AKT, null), id = iid || (ak && ak.id) || '';
+    var a = id ? l.filter(function(x){ return x && x.id === id; })[0] : null;
+    return id ? { id:id, titel:(a && a.titel) || (ak && ak.id === id && ak.titel) || '', ich:(kp && kp.angemeldet) || '', bekannt:!!a } : null;
+  }
+  var CSS = '.wbbf{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:24px;height:22px!important;min-height:0!important;width:auto!important;padding:0 6px!important;margin-left:4px;border-radius:999px;'
+    + 'border:1px solid var(--line-strong,rgba(128,128,128,.35));background:transparent;color:inherit;font:inherit;font-size:12px;font-weight:700;cursor:pointer;vertical-align:middle;line-height:1}'
+    + '.wbbf:hover,.wbbf:focus-visible{border-color:var(--amber,#E0A21F);outline:none}.wbbf.fest{color:var(--mint,#2FA894);border-color:currentColor}'
+    + '.wbbf-m{position:fixed;z-index:2147483000;min-width:230px;max-width:320px;padding:6px;border-radius:12px;border:1px solid var(--line-strong,rgba(128,128,128,.35));'
+    + 'background:var(--surface-solid,var(--bg,#fff));color:var(--text,#1b1f24);box-shadow:0 12px 32px rgba(0,0,0,.22);font-size:13px;line-height:1.35}'
+    + '.wbbf-m p{margin:4px 8px 6px;color:var(--text-2,inherit);font-size:12px}.wbbf-m p b{color:var(--text,inherit)}'
+    + '.wbbf-m button{display:block;width:100%;text-align:left;padding:7px 9px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer;min-height:0}'
+    + '.wbbf-m button:hover:not(:disabled),.wbbf-m button:focus-visible{background:rgba(128,128,128,.14);outline:none}.wbbf-m button:disabled{opacity:.5;cursor:default}'
+    + '.wbbf-m button small{display:block;color:var(--text-2,inherit);font-size:11px}'
+    + '.wbbf-t{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483001;padding:8px 14px;border-radius:999px;background:#1f2630;color:#fff;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25)}'
+    + '@media print{.wbbf{display:none}}';
+  function stil(){ if (document.getElementById('wbbf-css')) return; var st = document.createElement('style'); st.id = 'wbbf-css'; st.textContent = CSS; document.head.appendChild(st); }
+  function meldung(t){ var m = document.createElement('div'); m.className = 'wbbf-t'; m.setAttribute('role', 'status'); m.textContent = t; document.body.appendChild(m); setTimeout(function(){ m.remove(); }, 2600); }
+
+  function knopf(o){
+    stil(); o = o || {};
+    var f = lies(FEST, {})[idVon(o)], tit = f ? 'Schon festgehalten als ' + f.art + (f.iid ? ' an ' + f.iid : '') + ' – erneut tippen für mehr' : 'Befund festhalten: als Notiz oder Workitem am Issue';
+    return '<button type="button" class="wbbf' + (f ? ' fest' : '') + '" data-wbbf="' + esc(JSON.stringify({ text:o.text || '', ref:o.ref || '', k:o.k || '', iid:o.iid || '', link:o.link || '' })) + '" title="' + esc(tit) + '" aria-label="' + esc(tit) + '">⚑' + (f ? '✓' : '') + '</button>';
+  }
+  function stelle(o){ return werkzeug() + (o.ref ? ' · ' + o.ref : '') + (o.link ? ' (' + o.link + ')' : ''); }
+  function merken(o, art, iid){ var m = lies(FEST, {}); if (!m || typeof m !== 'object') m = {}; m[idVon(o)] = { art:art, iid:iid || '', t:Date.now() };
+    var ks = Object.keys(m); if (ks.length > 400) ks.sort(function(a, b){ return m[a].t - m[b].t; }).slice(0, ks.length - 400).forEach(function(k){ delete m[k]; });
+    try { localStorage.setItem(FEST, JSON.stringify(m)); } catch (e) {} }
+
+  function alsNotiz(o){
+    var is = issue(o.iid), text = 'Befund: ' + o.text + '\nStelle: ' + stelle(o);
+    var e = { id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t:Date.now(), text:text, w:werkzeug(), art:'To-do', befund:{ id:idVon(o), ref:o.ref || '', link:o.link || '' } };
+    if (is) e.auftrag = { id:is.id, titel:is.titel };
+    var l = lies(NOTIZ, []); if (!Array.isArray(l)) l = []; l.push(e);
+    try { localStorage.setItem(NOTIZ, JSON.stringify(l)); } catch (x) { meldung('Speichern ging nicht – Browser-Speicher voll?'); return false; }
+    try { var v = lies(VERLAUF, []); if (!Array.isArray(v)) v = []; v.push({ id:e.id, t:e.t, text:text.slice(0, 300), art:e.art, auftrag:e.auftrag }); localStorage.setItem(VERLAUF, JSON.stringify(v.slice(-60))); } catch (x) {}
+    try { var bc = new BroadcastChannel('werkbank'); bc.postMessage({ thema:'schnellnotiz', von:'befund', zeit:Date.now() }); bc.close(); } catch (x) {}
+    if (window.WBVerlauf) try { WBVerlauf.eintrag('notiz', 'Befund als Notiz: ' + o.text.slice(0, 80)); } catch (x) {}
+    merken(o, 'Notiz', is && is.id);
+    meldung('Als Notiz' + (is ? ' zu ' + is.id : '') + ' festgehalten – landet im Notizbuch');
+    return true;
+  }
+  function alsWorkitem(o){
+    var is = issue(o.iid); if (!is || !is.ich || !o.k) return false;
+    var v = lies(VORMERK, {}); if (!v || typeof v !== 'object' || Array.isArray(v)) v = {};
+    var l = Array.isArray(v[is.id]) ? v[is.id] : [], id = idVon(o);
+    if (l.some(function(x){ return x && x.befund && x.befund.id === id; })) { meldung('Ist schon als Workitem vorgemerkt'); return true; }
+    l.push({ k:o.k, ma:is.ich, am:new Date().toISOString(), befund:{ id:id, text:o.text.slice(0, 200), w:werkzeug(), ref:o.ref || '', link:o.link || '' } });
+    v[is.id] = l;
+    try { localStorage.setItem(VORMERK, JSON.stringify(v)); } catch (x) { meldung('Speichern ging nicht – Browser-Speicher voll?'); return false; }
+    if (window.WBVerlauf) try { WBVerlauf.eintrag('workitem', 'Befund als Workitem vorgemerkt: ' + is.id + ' ' + o.k); } catch (x) {}
+    merken(o, 'Workitem', is.id);
+    meldung('Workitem „Befund ' + o.k + '“ an ' + is.id + ' vorgemerkt – der Planer legt es an');
+    return true;
+  }
+
+  var menue = null;
+  function zu(){ if (menue) { menue.remove(); menue = null; } }
+  function auf(btn){
+    zu(); var o; try { o = JSON.parse(btn.getAttribute('data-wbbf')); } catch (e) { return; }
+    var is = issue(o.iid), bsp = beispiel(), grund = bsp ? 'Im Beispielmodus wird nichts gespeichert.' : !is ? 'Kein Issue gewählt – an der Uhr oder im Planer wählen.' : !is.ich ? 'Im Planer ist niemand angemeldet.' : !o.k ? '' : '';
+    menue = document.createElement('div'); menue.className = 'wbbf-m'; menue.setAttribute('role', 'menu'); menue._btn = btn;
+    menue.innerHTML = '<p><b>Befund festhalten</b><br>' + esc(o.text.length > 120 ? o.text.slice(0, 117) + '…' : o.text) + (o.ref ? ' · ' + esc(o.ref) : '') + '</p>'
+      + '<button type="button" role="menuitem" data-a="n"' + (bsp ? ' disabled' : '') + '>Als Notiz<small>To-do im Notizbuch' + (is ? ' · ' + esc(is.id) : ' · ohne Issue') + '</small></button>'
+      + '<button type="button" role="menuitem" data-a="w"' + (grund || !o.k ? ' disabled' : '') + '>Als Workitem<small>' + (grund ? esc(grund) : 'an ' + esc(is.id) + ' in ' + esc(o.k) + ' · für ' + esc(is.ich)) + '</small></button>';
+    document.body.appendChild(menue);
+    var r = btn.getBoundingClientRect(), w = menue.offsetWidth, h = menue.offsetHeight;
+    menue.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
+    menue.style.top = (r.bottom + h + 8 > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+    var erst = menue.querySelector('button:not(:disabled)'); if (erst) erst.focus();
+    menue.addEventListener('click', function(e){
+      var b = e.target.closest('button[data-a]'); if (!b || b.disabled) return;
+      var ok = b.getAttribute('data-a') === 'n' ? alsNotiz(o) : alsWorkitem(o);
+      zu(); if (ok) { btn.classList.add('fest'); btn.textContent = '⚑✓'; btn.title = 'Festgehalten'; }
+      try { btn.focus(); } catch (x) {}
+    });
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-wbbf]');
+    if (b) { e.preventDefault(); e.stopPropagation(); var war = menue && menue._btn === b; zu(); if (!war) auf(b); return; }
+    if (menue && !menue.contains(e.target)) zu();
+  }, true);
+  document.addEventListener('keydown', function(e){ if (menue && e.key === 'Escape') { e.preventDefault(); zu(); } });
+  addEventListener('scroll', zu, true); addEventListener('resize', zu);
+  window.WBBefund = { knopf:knopf, alsNotiz:alsNotiz, alsWorkitem:alsWorkitem };
+})();
+/* ═══ WBBefund-Ende */</script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i class="g1"></i><i class="g2"></i></div>
@@ -6601,7 +6705,7 @@ function renderSys(){
         ${tests.length?`<span class="sub">geprüft von ${tests.map(id=>`${esc(id)} (${ST_TXT[C.tst.get(id).st]})`).join(", ")}</span>`:'<span class="sub">kein Systemtest prüft diese Grenze</span>'}</li>`}).join("")}</ul></div>`;
   }
   if(C.open.length)h+=`<div class="sec"><h3>Offene Systemtests <span class="sub">${C.open.length}</span></h3><ul class="lst">${C.open.map(t=>{const x=C.tst.get(t.id);
-      return `<li><div class="lh"><span class="tid">${esc(t.id)}</span><span>${esc(t.t)}</span><span class="st ${ST_CLS[x.st]}">${ST_TXT[x.st]}</span></div><span class="sub">${esc(tWhy(t,x))} · ${esc(t.env)}</span></li>`}).join("")}</ul></div>`;
+      return `<li><div class="lh"><span class="tid">${esc(t.id)}</span><span>${esc(t.t)}</span><span class="st ${ST_CLS[x.st]}">${ST_TXT[x.st]}</span>${befundKnopf(t,"SWE.6")}</div><span class="sub">${esc(tWhy(t,x))} · ${esc(t.env)}</span></li>`}).join("")}</ul></div>`;
   if(C.gaps.length)h+=`<div class="sec"><h3>Fehlende Systemtests <span class="sub">${C.gaps.length}</span></h3><ul class="lst">${C.gaps.map(g=>`<li class="click" tabindex="0" data-pair="${esc(g.p.a+">"+g.p.b)}"><div class="prop"><b>Neu: ${esc(g.p.a)} → ${esc(g.p.b)}</b><br>${g.items.map(f=>{const pr=proposal(f);return `${esc(pr.stim)} anregen${pr.obs.length?", "+pr.obs.map(esc).join(" und ")+" beobachten":""}${f.cond?` · in Variante ${esc(f.cond)}`:""}`}).join("<br>")}</div></li>`).join("")}</ul></div>`;
   if(C.hintTests.length||C.hintGaps.length)h+=`<div class="sec hintsec"><h3>Empfohlen <span class="sub">mittelbar, zählt nicht in den Status</span></h3><ul class="lst">${C.hintTests.map(t=>{const x=C.tst.get(t.id);return `<li><div class="lh"><span class="tid">${esc(t.id)}</span><span>${esc(t.t)}</span><span class="st off">${ST_TXT[x.st]}</span></div></li>`}).join("")}${C.hintGaps.length?`<li><span class="sub">${uniq(C.hintGaps.map(f=>f.a+" → "+f.b)).length} mittelbare Grenze${uniq(C.hintGaps.map(f=>f.a+" → "+f.b)).length>1?"n":""} ohne Systemtest: ${esc(uniq(C.hintGaps.map(f=>f.a+" → "+f.b)).join(", "))}</span></li>`:""}</ul></div>`;
   $("#evalSys").innerHTML=h;
@@ -6624,7 +6728,7 @@ function renderClu(){
         <div class="chips">${uniqBy(p.items,e=>e.m).map(e=>msgChip(e,e.cst==="miss"?"miss":"")).join("")}</div>
         ${tests.length?`<span class="sub">geprüft von ${tests.map(id=>`${esc(id)} (${ST_TXT[C.ctst.get(id).st]})`).join(", ")}</span>`:`<span class="sub" style="color:var(--red-ink)">Vorschlag: ${p.items.map(e=>{const pr=proposal(e);return esc(pr.stim)+" anregen"+(pr.obs.length?", "+pr.obs.map(esc).join(" und ")+" beobachten":"")}).join("; ")}</span>`}</li>`}).join("")}</ul></div>`;
   }
-  if(co)h+=`<div class="sec"><h3>Offene Clustertests <span class="sub">${co}</span></h3><ul class="lst">${C.cOpen.map(t=>{const x=C.ctst.get(t.id);return `<li><div class="lh"><span class="tid">${esc(t.id)}</span><span>${esc(t.t)}</span><span class="st ${ST_CLS[x.st]}">${ST_TXT[x.st]}</span></div><span class="sub">${esc(t.cl)} · ${esc(tWhy(t,x))}</span></li>`}).join("")}</ul></div>`;
+  if(co)h+=`<div class="sec"><h3>Offene Clustertests <span class="sub">${co}</span></h3><ul class="lst">${C.cOpen.map(t=>{const x=C.ctst.get(t.id);return `<li><div class="lh"><span class="tid">${esc(t.id)}</span><span>${esc(t.t)}</span><span class="st ${ST_CLS[x.st]}">${ST_TXT[x.st]}</span>${befundKnopf(t,"SWE.5")}</div><span class="sub">${esc(t.cl)} · ${esc(tWhy(t,x))}</span></li>`}).join("")}</ul></div>`;
   if(cg)h+=`<div class="sec"><h3>Fehlende Clustertests <span class="sub">${uniqBy(C.cGaps,e=>e.from+e.to).length}</span></h3><ul class="lst">${uniqBy(C.cGaps,e=>e.from+e.to).map(e=>{const pr=proposal(e);return `<li class="click" tabindex="0" data-cedge="${esc(e.from+">"+e.to)}"><div class="prop"><b>Neu im Cluster ${esc(CL[e.from])}: ${esc(e.from)} → ${esc(e.to)}</b><br>${esc(pr.stim)} anregen${pr.obs.length?", "+pr.obs.map(esc).join(" und ")+" beobachten":""}</div></li>`}).join("")}</ul></div>`;
   $("#evalClu").innerHTML=h;
   $("#cTitle").textContent="Komponenten in "+cl;
@@ -6706,7 +6810,7 @@ function renderKom(){
   h+=`<div class="verdict k-${kc}"><span class="t-idx">Ebene 1 · Komponententest</span><span class="vk">${S.mode==="chg"?(kw==="ok"?"Alle aktuell":"Komponententests offen"):"Komponententest "+KT_HEAD[kw]}</span>
     <p class="sub">${esc(ktTxt)}${regOpen?`. Dazu ${regOpen} Regressionstest${regOpen>1?"s":""} derselben Komponente.`:"."}</p></div>`;
   const s1=C.ktDirect.filter(e=>e.st!=="ok"),s2=C.ktReg.filter(e=>e.st!=="ok"),gN=C.gaps.reduce((a,g)=>a+g.items.length,0),cg=C.cGaps.length,co=C.cOpen.length;
-  const ktLi=e=>`<li><div class="lh"><span class="tid">${esc(e.k?e.k.id:e.r.id)}</span><span class="st ${ST_CLS[e.st]}">${e.k?ST_TXT[e.st]:"neu anlegen"}</span></div><span class="sub">${esc(e.why)}</span></li>`;
+  const ktLi=e=>`<li><div class="lh"><span class="tid">${esc(e.k?e.k.id:e.r.id)}</span><span class="st ${ST_CLS[e.st]}">${e.k?ST_TXT[e.st]:"neu anlegen"}</span>${e.k?befundKnopf(e.k,"SWE.4"):""}</div><span class="sub">${esc(e.why)}</span></li>`;
   const steps=[];
   steps.push(`<li><b>Komponententest</b>${s1.length?`<ul class="lst">${s1.map(ktLi).join("")}</ul>`:`<span class="sub">${C.ktDirect.length>1?"alle aktuell":"aktuell"}</span>`}</li>`);
   if(s2.length)steps.push(`<li><b>Regression derselben Komponente</b><ul class="lst">${s2.map(ktLi).join("")}</ul></li>`);
@@ -6976,7 +7080,9 @@ function renderTrace(){
   box.addEventListener("mouseover",e=>{const td=e.target.closest("[data-col]");const c=td?td.dataset.col:null;if(c===last)return;clear();if(c!==null){box.querySelectorAll(`[data-col="${c}"]`).forEach(x=>x.classList.add("hc"));last=c}});
   box.addEventListener("mouseleave",clear);
 })();
-function lastRun(t){return t.stand?`${esc(t.stand)} · ${t.res==="fail"?'<span style="color:var(--red-ink)">fehlgeschlagen</span>':"bestanden"}`:'<span class="sub">—</span>'}
+/* Seit 19.12.2026 (Maik): fehlgeschlagener Test mit einem Tipp als Notiz oder Workitem am Issue (WBBefund) */
+function befundKnopf(t,k){return t&&t.res==="fail"&&window.WBBefund?WBBefund.knopf({text:`${t.id} ${t.t?String(t.t).slice(0,80)+" ":""}fehlgeschlagen (Stand ${t.stand||"?"})`,ref:t.id,k:k}):""}
+function lastRun(t,k){return t.stand?`${esc(t.stand)} · ${t.res==="fail"?'<span style="color:var(--red-ink)">fehlgeschlagen</span>'+befundKnopf(t,k):"bestanden"}`:'<span class="sub">—</span>'}
 function renderSyt(){
   const C=S.ctx,flows=FLOWS.filter(f=>f.cross&&(f.kind!=="phys"||S.phys));
   const rows=[...TESTS].sort((a,b)=>{const x=C.tst.get(a.id),y=C.tst.get(b.id);return (y.relevant-x.relevant)||SEV[x.st]-SEV[y.st]||a.id.localeCompare(b.id)});
@@ -6984,7 +7090,7 @@ function renderSyt(){
     const s=C.tst.get(t.id),pairs=uniq(flows.filter(f=>covers(t,f)).map(f=>f.a+" → "+f.b)),onp=new Set(s.onPath.map(f=>f.a+" → "+f.b));
     return `<tr class="${s.relevant?"rel":"irr"}"><td class="nw"><span class="tid">${esc(t.id)}</span></td><td>${esc(t.t)}<div class="sub">${t.reqs.map(esc).join(", ")}</div></td><td>${esc(t.env)}</td>
       <td><div class="chips">${pairs.map(p=>`<span class="chip${onp.has(p)?" hl":""}">${esc(p)}</span>`).join("")||'<span class="sub">keine Clustergrenze</span>'}</div></td>
-      <td class="nw">${lastRun(t)}</td>
+      <td class="nw">${lastRun(t,"SWE.6")}</td>
       <td>${s.relevant?`<span class="st ${ST_CLS[s.st]}">${ST_TXT[s.st]}</span><div class="sub">${esc(tWhy(t,s))}</div>`:s.hint?`<span class="st off">mittelbar · empfohlen</span><div class="sub">prüft nur eine Grenze weiter hinten</div>`:'<span class="st off">nicht betroffen</span>'}</td></tr>`}).join("")}</tbody></table>`;
 }
 function renderCtTbl(){
@@ -6995,7 +7101,7 @@ function renderCtTbl(){
     const x=C.ctst.get(t.id),pairs=uniq(fl.filter(f=>ctCovers(t,f)).map(f=>f.from+" → "+f.to)),onp=new Set(x.onPath.map(e=>e.from+" → "+e.to));
     return `<tr class="${x.relevant?"rel":"irr"}"><td class="nw"><span class="tid">${esc(t.id)}</span></td><td>${esc(t.t)}<div class="sub">${t.reqs.map(esc).join(", ")}</div></td><td>${esc(t.cl)}</td>
       <td><div class="chips">${pairs.map(p=>`<span class="chip${onp.has(p)?" hl":""}">${esc(p)}</span>`).join("")||'<span class="sub">keine Komponentengrenze</span>'}</div></td>
-      <td class="nw">${lastRun(t)}</td>
+      <td class="nw">${lastRun(t,"SWE.5")}</td>
       <td>${x.relevant?`<span class="st ${ST_CLS[x.st]}">${ST_TXT[x.st]}</span><div class="sub">${esc(tWhy(t,x))}</div>`:'<span class="st off">nicht betroffen</span>'}</td></tr>`}).join("")}
     ${noCt.map(cl=>`<tr class="${C.intra0.some(e=>CL[e.from]===cl)?"rel":"irr"}"><td class="nw"><span class="tid">—</span></td><td>Kein Clustertest</td><td>${esc(cl)}</td><td><div class="chips">${uniq(fl.filter(f=>f.a===cl).map(f=>f.from+" → "+f.to)).map(p=>`<span class="chip miss">${esc(p)}</span>`).join("")}</div></td><td><span class="sub">—</span></td><td><span class="st bad">fehlt</span><div class="sub">keine Komponentengrenze im Cluster geprüft</div></td></tr>`).join("")}</tbody></table>`;
 }
@@ -7005,7 +7111,7 @@ function renderKtTbl(){
   $("#ktTbl").innerHTML=`<table class="tt"><thead><tr><th>ID</th><th>Requirement</th><th>Komponente</th><th>Letzter Lauf</th><th>Rolle</th><th>In der Auswahl</th></tr></thead><tbody>${rows.map(e=>{const k=e.k;
     return `<tr class="${e.role?"rel":"irr"}"><td class="nw"><span class="tid">${k?esc(k.id):"—"}</span></td><td><span class="mono">${esc(e.r.id)}</span>${e.r.chg?` <span class="st neu">${esc(e.r.chg)}</span>`:""}</td>
       <td><span class="mono">${esc(e.r.c)}</span><div class="sub">${esc(CL[e.r.c])}</div></td>
-      <td class="nw">${k?lastRun(k):'<span class="sub">—</span>'}</td>
+      <td class="nw">${k?lastRun(k,"SWE.4"):'<span class="sub">—</span>'}</td>
       <td>${e.role?esc(e.role):'<span class="sub">—</span>'}</td>
       <td>${e.role||e.st==="miss"||e.st==="fail"?`<span class="st ${ST_CLS[e.st]}">${k?ST_TXT[e.st]:"fehlt"}</span><div class="sub">${esc(e.why)}</div>`:'<span class="st off">nicht betroffen</span>'}</td></tr>`}).join("")}</tbody></table>`;
 }
@@ -7419,7 +7525,7 @@ if(window.WBTor&&WBTor.start)WBTor.start(function(){
         const K=kpi[r.ebene];if(K){K.n++;}
         let st;
         if(!passend.length){st='<span class="st bad">'+EBN[soll]+' fehlt</span>';if(K)K.lu++}
-        else if(passend.some(t=>t.res==="fail"))st='<span class="st bad">fehlgeschlagen</span>';
+        else if(passend.some(t=>t.res==="fail")){const tf=passend.filter(t=>t.res==="fail");st='<span class="st bad">fehlgeschlagen</span>'+(window.WBBefund?WBBefund.knopf({text:`${tf.map(t=>t.id).join(", ")} zu ${r.id} fehlgeschlagen`,ref:r.id,k:{2:"SWE.6",3:"SWE.5",4:"SWE.4"}[r.ebene]||"SWE.4",iid:wahl}):"")}
         else if(passend.every(t=>t.res==="pass")){st='<span class="st ok">abgedeckt</span>';if(K)K.ok++}
         else if(passend.every(t=>t.spez&&(!t.res||t.res==="open")))st='<span class="st spez">spezifiziert</span>';
         else st='<span class="st warn">offen</span>';
@@ -7439,11 +7545,15 @@ if(window.WBTor&&WBTor.start)WBTor.start(function(){
   window.tcmEbene=function(k){k=typeof k==="string"?SLIDE_HASH.indexOf(k):+k;if(!(k>=0&&k<4))return;try{localStorage.setItem(SLIDE_LS,String(k))}catch(e){}zuSlide(k,false);Dock.setzen(k,false,true);Dock.aufbauen()};
 })();
 </script>
+
 <script>/* ═══ WBMarke-Block */
 /* WBMarke · Prozessmarke für die Produktiv-Werkzeuge (seit 19.11.2026, Design-Check Maßnahme 1).
    Eine schmale Kopfzeile: welcher Schritt im V, welches Issue aktiv ist (wb-aktiver-auftrag),
    Status des Schritts aus der Lesekopie des KapazitätenPlaners, Link zum nächsten Schritt.
    Nummern und Namen wie die Schritte im Produktiv-Dashboard des Arbeitsplatzes. Liest nur, schreibt nur die Reiter-Vorwahl des Ziels.
+   Seit 19.12.2026 (Maik): Die Leiste folgt dem Issue. Ist ein Issue aktiv und steht es laut Planer (stand.k) in einem
+   anderen Schritt, zeigt sie diesen Schritt; „weiter“ führt zum Werkzeug des nächsten Schritts dieses Issues.
+   Das eigene Werkzeug steht dann klein als „hier: … nachschlagen“ mit Sprung zum Werkzeug des Issue-Schritts.
    Aufruf: WBMarke.start({ werkzeug:'schaltplan', ziel:'main', schritt:function(){ return '2'; } }) */
 (function(){
   'use strict';
@@ -7464,6 +7574,16 @@ if(window.WBTor&&WBTor.start)WBTor.start(function(){
     ist:  { nr:'',  name:'Projektführung · Ist', swe:'',      wz:'Auswertung' }
   };
   var WEITER = { kp:'1', '1':'2', '2':'3', '3':'4', '4':'5', '5':'5r', '5r':'swe4', swe4:'swe5', swe5:'swe6', swe6:'abs' };
+  /* Planer-Schritt (stand.k) -> Schritt der Leiste. SWE.1 und SWE.2 haben je zwei Ablaufpunkte: dort zählt der eigene. */
+  var AUS_KP = { EIN:'kp', 'SWE.1':'1', 'SWE.2':'2', 'SWE.3':'5', 'SWE.4':'swe4', 'SWE.5':'swe5', 'SWE.6':'swe6', ABS:'abs' };
+  function issueSchritt(au, k){
+    var st = au && au.stand; if (!st || !st.k) return '';
+    if (st.phase === 'fertig') return 'abs';
+    var eigen = S[k];
+    if (eigen && eigen.kp && eigen.kp === st.k) return st.k === 'SWE.3' && st.phase === 'review' ? '5r' : (st.k === 'SWE.3' && k === '5r' ? '5' : k);
+    if (st.k === 'SWE.3' && st.phase === 'review') return '5r';
+    return AUS_KP[st.k] || '';
+  }
   var REPO = { anforderungsbuch:'Anforderungsbuch', schaltplan:'Schaltplan', funktionsentwurf:'Funktionsentwurf', codecompare:'CodeCompare',
                testcasemanager:'TestcaseManager', kapazitaetenplaner:'KapazitaetenPlaner' };
   var FARBE = { closed:['#2FA894','erledigt'], started:['#E0A21F','in Arbeit'], blocked:['#D2484F','blockiert'], new:['#8A94A3','offen'] };
@@ -7480,6 +7600,9 @@ if(window.WBTor&&WBTor.start)WBTor.start(function(){
     + '.wbm .wbm-k{color:var(--text-2,inherit)}'
     + '.wbm a{color:inherit;text-decoration:none;border:1px solid var(--line-strong,rgba(128,128,128,.35));border-radius:999px;padding:3px 10px;white-space:nowrap;font-weight:600}'
     + '.wbm a:hover,.wbm a:focus-visible{border-color:var(--amber,#E0A21F)}'
+    + '.wbm .wbm-hier{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px;color:var(--text-2,inherit)}'
+    + '.wbm .wbm-hier a{font-size:12px;padding:2px 8px;font-weight:600}'
+    + '.wbm .wbm-is{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-2,inherit)}'
     + '.wbm.fix{position:relative;margin:8px 12px 0}'
     + '@media print{.wbm{display:none}}';
 
@@ -7512,21 +7635,29 @@ if(window.WBTor&&WBTor.start)WBTor.start(function(){
       if (er.top - mt < hr.bottom + 6) el.style.marginTop = Math.ceil(hr.bottom + 8 - (er.top - mt)) + 'px'; }
     setTimeout(luft, 50); setTimeout(luft, 600);
     var letzt = '';
+    function href(z){ return z && z.id && REPO[z.id] ? '../' + REPO[z.id] + '/' + (z.id === 'anforderungsbuch' && z.tab ? '#' + z.tab : '') : ''; }
     function zeichnen(){
       var k = ''; try { k = o.schritt ? o.schritt() : (o.werkzeug || ''); } catch (e) {}
-      var s = S[k]; if (!s) { el.hidden = true; return; } el.hidden = false;
       var ak = lies('wb-aktiver-auftrag'), kp = lies('wb-kapazitaetenplaner-auftraege'), st = '', au = null;
       if (ak && ak.id && kp && Array.isArray(kp.auftraege)) au = kp.auftraege.filter(function(a){ return a.id === ak.id; })[0] || null;
+      /* Leiste folgt dem Issue: dessen Schritt statt des eigenen */
+      var ik = issueSchritt(au, k), sk = S[ik] ? ik : k;
+      var s = S[sk]; if (!s) { el.hidden = true; return; } el.hidden = false;
+      var folgt = sk !== k && !!S[k];
       if (au && s.kp && au.schritte && au.schritte[s.kp]) st = au.schritte[s.kp].status || '';
-      var w = WEITER[k] && S[WEITER[k]], f = FARBE[st];
-      el.setAttribute('aria-label', 'Prozessschritt ' + marke(s));
-      var key = [k, ak && ak.id, ak && ak.titel, st, w && w.name].join('|'); if (key === letzt) return; letzt = key;
-      var href = w && w.id && REPO[w.id] ? '../' + REPO[w.id] + '/' + (w.id === 'anforderungsbuch' && w.tab ? '#' + w.tab : '') : '';
+      var w = WEITER[sk] && S[WEITER[sk]], f = FARBE[st], h = folgt ? S[k] : null, zu = folgt && s.id ? s : null;
+      el.setAttribute('aria-label', (folgt ? 'Issue steht in ' : 'Prozessschritt ') + marke(s));
+      var key = [k, sk, ak && ak.id, ak && ak.titel, st, w && w.name].join('|'); if (key === letzt) return; letzt = key;
+      var wh = href(w), zh = href(zu);
       el.innerHTML =
-        '<span class="wbm-s"' + (f ? ' title="Schritt ' + esc(f[1]) + ' (KapazitätenPlaner)"' : '') + '><span class="wbm-d" style="background:' + (f ? f[0] : 'transparent') + ';' + (f ? '' : 'border:1px solid currentColor;opacity:.5') + '"></span><b>' + esc(marke(s)) + '</b></span>'
+        (folgt ? '<span class="wbm-is">Issue in</span>' : '')
+        + '<span class="wbm-s"' + (f ? ' title="Schritt ' + esc(f[1]) + ' (KapazitätenPlaner)"' : '') + '><span class="wbm-d" style="background:' + (f ? f[0] : 'transparent') + ';' + (f ? '' : 'border:1px solid currentColor;opacity:.5') + '"></span><b>' + esc(marke(s)) + '</b></span>'
         + '<span class="wbm-i">' + (ak && ak.id ? '<code>' + esc(ak.id) + '</code> ' + esc(ak.titel || '') + (f ? ' · ' + esc(f[1]) : '') : '<span class="wbm-k">kein aktives Issue – ' + (/[?&]im=arbeitsplatz(&|$)/.test(location.search) ? 'an der Uhr im Produktiv-Dashboard wählen' : 'im Kontor oder KapazitätenPlaner wählen') + '</span>') + '</span>'
-        + (w ? (href ? '<a href="' + esc(href) + '" data-wbm-weiter="' + esc(WEITER[k]) + '">weiter: ' + esc(marke(w)) + ' →</a>' : '<span class="wbm-k">weiter: ' + esc(marke(w)) + '</span>') : '');
+        + (h ? '<span class="wbm-hier" title="Dieses Werkzeug gehört zu ' + esc(marke(h)) + '. Das Issue steht schon bzw. noch in ' + esc(marke(s)) + '.">hier: ' + esc(marke(h)) + ' · nachschlagen'
+            + (zu ? (zh ? ' <a href="' + esc(zh) + '" data-wbm-zu="1">zu ' + esc(h.id && h.id === zu.id ? (zu.nr ? zu.nr + ' ' : '') + zu.name : zu.wz) + ' ↩</a>' : '') : '') + '</span>' : '')
+        + (w ? (wh ? '<a href="' + esc(wh) + '" data-wbm-weiter="' + esc(WEITER[sk]) + '">weiter: ' + esc(marke(w)) + ' →</a>' : '<span class="wbm-k">weiter: ' + esc(marke(w)) + '</span>') : '');
       var a = el.querySelector('a[data-wbm-weiter]'); if (a) a.addEventListener('click', function(e){ oeffnen(w, e); });
+      var b = el.querySelector('a[data-wbm-zu]'); if (b) b.addEventListener('click', function(e){ oeffnen(zu, e); });
     }
     zeichnen();
     window.addEventListener('storage', zeichnen);
