@@ -6,7 +6,7 @@
 <!-- Keine Verbindung nach außen: der Browser blockiert jede externe Anfrage -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>TestcaseManager · Kontor</title>
+<title>TestcaseManager · Arbeitsplatz</title>
 <meta name="description" content="TestcaseManager: vom SW-Requirement über die Wirkkette zu Komponenten-, Cluster- und Systemtests.">
 <meta name="theme-color" content="#06090E">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='8'%20fill='%2306090E'/%3E%3Cg%20transform='translate%2816%2016%29%20scale%280.19%29%20translate%28-60%20-56%29'%3E%3Cpath%20d='M26%2C16%20V62%20A34%2C34%200%200%200%2094%2C62%20V16'%20fill='none'%20stroke='%23EDF0F3'%20stroke-width='22'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='60'%20cy='64'%20r='18.5'%20fill='%23F2B33D'/%3E%3C/g%3E%3C/svg%3E">
@@ -719,12 +719,51 @@ dialog.tf::backdrop{background:rgba(0,0,0,.45)}
      ruft über WBBeispiel.tun('laden'|'leeren') zurück. So verdeckt nichts den Inhalt. */
   var imAp = false, an0 = false, t0 = '';
   try { imAp = /[?&]im=arbeitsplatz(&|$)/.test(location.search) && window.parent !== window && !!window.parent.document; } catch (e) { imAp = false; }
+  /* Seit 21.12.2026 (Ketten-Review, Maik): eine Beispiel-Kette für alle Werkzeuge im Arbeitsplatz.
+     Steht der Arbeitsplatz im Beispiel (Gerät ohne echte Lesekopien der Kette), legt er die Beispiel-Lesekopien
+     (Issues mit L1, aktives Issue, Anforderungsbuch mit L1–L4, Schaltplan) in sessionStorage „wb-ap-beispiel“.
+     Im Reiter liest das Werkzeug sie, solange der echte Wert fehlt. Schreiben in fremde Lesekopien und Eingänge
+     bleibt im Arbeitsspeicher; die eigene Lesekopie schreibt das Werkzeug echt (erster echter Import beendet das
+     Beispiel). Nicht in KapazitätenPlaner/Zeiterfassung (Quelle der Issues), NoteOS, IdeaHub, Belegungsplan. */
+  var kette = null;
+  (function () {
+    var wz = (location.pathname.split('/')[1] || '').toLowerCase();
+    if (!imAp || /^(kapazitaetenplaner|noteos|ideahub|belegungsplan)$/.test(wz)) return;
+    var P = window.Storage && Storage.prototype; if (!P) return;
+    var oGet = P.getItem, oSet = P.setItem, oDel = P.removeItem, schatten = {}, cache = null;
+    var EIGEN = { anforderungsbuch:'wb-anforderungsbuch-data', schaltplan:'wb-schaltplan-data' }[wz] || '';
+    var EINGANG = { 'wb-anf-fn':1, 'wb-anf-neu':1, 'wb-sif-neu':1, 'wb-produktiv-zuordnung':1, 'wb-zeit-eingang':1, 'wb-wirkkette-ergebnis':1 };
+    function demo() {
+      try { var r = sessionStorage.getItem('wb-ap-beispiel'); if (!r) return null;
+        if (!cache || cache.r !== r) cache = { r:r, d:JSON.parse(r) }; return cache.d; } catch (e) { return null; }
+    }
+    function hat(d, k) { return !!d && Object.prototype.hasOwnProperty.call(d, k); }
+    function fremd(k) { var d = demo(); return !!d && k !== EIGEN && (hat(d, k) || EINGANG[k]); }
+    P.getItem = function (k) {
+      if (this === localStorage) {
+        if (Object.prototype.hasOwnProperty.call(schatten, k) && demo()) return schatten[k];
+        var echt = oGet.call(this, k), d = demo();
+        if (echt === null && hat(d, k)) return d[k];
+        return echt;
+      }
+      return oGet.call(this, k);
+    };
+    P.setItem = function (k, v) { if (this === localStorage && fremd(k)) { schatten[k] = String(v); return; } return oSet.call(this, k, v); };
+    P.removeItem = function (k) { if (this === localStorage && fremd(k)) { schatten[k] = null; return; } return oDel.call(this, k); };
+    kette = function () { return !!demo(); };
+  })();
   function melden() {
     try { window.parent.postMessage({ typ:'wb-beispiel', an:an0, text:t0, laden:typeof o.laden === 'function', leeren:typeof o.leeren === 'function' }, location.origin); } catch (e) {}
   }
   function setzen(an, opt) {
     o = opt || o || {};
     if (an && schaufenster()) an = false;
+    /* Beispiel-Kette aus dem Arbeitsplatz: immer als Beispiel kennzeichnen; „Ausblenden“ beendet sie für die Sitzung */
+    if (imAp && kette && kette() && !schaufenster()) {
+      var eig = o; an = true;
+      o = { text:'Beispiel-Issue aus dem Arbeitsplatz · ' + (eig.text || 'wird nicht gespeichert'), laden:eig.laden,
+        leeren:function () { try { sessionStorage.setItem('wb-beispiel-aus', '1'); sessionStorage.removeItem('wb-ap-beispiel'); } catch (e) {} location.reload(); } };
+    }
     if (imAp) {
       var t = an ? (o.text || '') : '';
       if (an !== an0 || t !== t0) { an0 = !!an; t0 = t; melden(); }
@@ -5382,6 +5421,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
      Prüfschlüssel der Lizenzstelle ist eingetragen.
      ══════════════════════════════════════════════════════════════ -->
 <script>
+/* ═══ WBTor-Start: WBLizenz und WBTor (Lizenzprüfung) – gleich in allen Werkzeugen ═══ */
 /* ============================================================
    WBLizenz — Lizenzbaustein für das Kontor
    ------------------------------------------------------------
@@ -5642,7 +5682,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 .wbl-in ul{margin:0 0 18px;padding-left:18px;color:var(--text-2,var(--muted,#9BA6B2));\
  font:400 14.5px/1.7 var(--display,system-ui,sans-serif)}\
 .wbl-was{margin:18px 0 6px!important;color:var(--text-3,var(--muted-2,#6B7683))!important;\
- font:400 11px/1.4 var(--mono,ui-monospace,Menlo,monospace)!important;\
+ font:400 10.5px/1.4 var(--mono,ui-monospace,Menlo,monospace)!important;\
  letter-spacing:.14em;text-transform:uppercase}\
 .wbl-in textarea{width:100%;box-sizing:border-box;min-height:96px;resize:vertical;\
  background:var(--glass,var(--panel2,rgba(255,255,255,.05)));color:var(--text,var(--txt,#EDF0F3));\
@@ -6047,6 +6087,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   global.WBTor = WBTor;
 })(window);
+/* ═══ WBTor-Ende */
 </script>
 
 <script>
@@ -6381,9 +6422,12 @@ if(TB){
 /* Alles noch Beispiel (keine Wirkkette, keine Requirements, keine eigenen Tests):
    deutlich kennzeichnen. Eigene Daten kommen aus Schaltplan, Anforderungsbuch
    oder dem Testfall-Import und ersetzen das Beispiel. */
-try{if(window.WBBeispiel)WBBeispiel.setzen(!SP&&!TB&&!(AB&&AB.genutzt),{
+/* Seit 21.12.2026: „Ausblenden“ wie in den anderen Werkzeugen – hier ohne leeren Zustand, also nur der Hinweis für diese Sitzung. */
+try{const aus=()=>{try{return sessionStorage.getItem("wb-tcm-beispiel-aus")==="1"}catch(e){return false}};
+  if(window.WBBeispiel)WBBeispiel.setzen(!SP&&!TB&&!(AB&&AB.genutzt)&&!aus(),{
   text:"erfundene Abgasnachbehandlung · eigene Wirkkette, Requirements und Testfälle ersetzen sie",
-  laden:()=>{const b=document.getElementById("tfBtn");if(b)b.click()}})}catch(e){}
+  laden:()=>{const b=document.getElementById("tfBtn");if(b)b.click()},
+  leeren:()=>{try{sessionStorage.setItem("wb-tcm-beispiel-aus","1")}catch(e){}WBBeispiel.setzen(false,{})}})}catch(e){}
 /* Rückmeldung für den Kontor: was hier angekommen ist. Ein Zähler, kein Bestand. */
 if(!NUR_BSP)try{localStorage.setItem("wb-testcasemanager-stand",JSON.stringify({updated:new Date().toISOString(),
   wirkkette:{quelle:SP?"schaltplan":"beispiel",komponenten:COMPS.length,cluster:CLUSTERS.length,stand:SP?SP.updated:null},
@@ -6601,13 +6645,24 @@ function proposal(f){
 const S={mode:"req",sel:"SWR-SCRDos-010",depth:2,phys:false,cy:null,cy2:null,raf:0,raf2:0,summ:null,cl:null,kreq:null,selKey:null};
 const chgReqs=()=>REQS.filter(r=>r.chg);
 const issReqs=()=>ISS?ISS.ids.map(id=>REQ.get(id)).filter(Boolean):[];
+/* Seit 21.12.2026 (Ketten-Review, Maik „Alles fixen“): SWE.6 testet L2, SWE.5 L3 – wie im KapazitätenPlaner.
+   Im Issue-Modus zählen deshalb die L2/L3 des Issues mit: jede braucht einen Test ihrer Ebene,
+   auch wenn die Wirkung keine Clustergrenze überschreitet. */
+function issPflicht(){
+  if(!ISS||!ISS.iid||NUR_BSP)return null;
+  const lies=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
+  const ab=lies("wb-anforderungsbuch-data"),au=ab&&ab.auftraege&&ab.auftraege[ISS.iid];if(!au)return null;
+  const tb=lies("wb-testcasemanager-data"),ts=(tb&&Array.isArray(tb.tests))?tb.tests:[];
+  const je=(e,eb)=>{const ids=(au.reqs||[]).filter(r=>r.ebene===e).map(r=>r.id);return {ids,ohne:ids.filter(id=>!ts.some(t=>t.ebene===eb&&(t.reqs||[]).includes(id)))}};
+  return {sys:je(2,"sys"),cl:je(3,"cl")};
+}
 if(issReqs().length)S.mode="iss";
 if(!REQ.has(S.sel)&&REQS.length)S.sel=REQS[0].id;
 const curReqs=()=>S.mode==="chg"?chgReqs():S.mode==="iss"&&issReqs().length?issReqs():[REQ.get(S.sel)];
 
 function summaries(){
   const key=S.depth+"|"+S.phys;if(S.summ&&S.summ.key===key)return S.summ.map;
-  const map=new Map();for(const r of REQS)map.set(r.id,buildCtx([r]));map.set("__chg",buildCtx(chgReqs()));if(issReqs().length)map.set("__iss",buildCtx(issReqs()));S.summ={key,map};return map;
+  const map=new Map();for(const r of REQS)map.set(r.id,buildCtx([r]));map.set("__chg",buildCtx(chgReqs()));if(issReqs().length){const ci=buildCtx(issReqs());ci.iss=true;map.set("__iss",ci)}S.summ={key,map};return map;
 }
 
 /* ===== Anzeige ===== */
@@ -6634,9 +6689,12 @@ function vSum(C){
 /* Status der drei Ebenen für einen Kontext: [System, Cluster, Komponente] */
 function lvOf(C){
   const v=C.v,gN=C.gaps.reduce((a,g)=>a+g.items.length,0);
-  const sys=!v.need?{cls:"off",t:"nicht nötig"}:gN?{cls:"bad",t:`nötig · ${gN} fehlt`}:C.open.length?{cls:"warn",t:`nötig · ${C.open.length} offen`}:{cls:"ok",t:"nötig · aktuell"};
-  const clu=!C.cNeed?{cls:"off",t:"nicht nötig"}:C.cWorst==="miss"?{cls:"bad",t:`nötig · ${C.cGaps.length} fehlt`}:C.cWorst==="open"?{cls:"warn",t:`nötig · ${C.cOpen.length} offen`}:{cls:"ok",t:"nötig · aktuell"};
+  let sys=!v.need?{cls:"off",t:"nicht nötig"}:gN?{cls:"bad",t:`nötig · ${gN} fehlt`}:C.open.length?{cls:"warn",t:`nötig · ${C.open.length} offen`}:{cls:"ok",t:"nötig · aktuell"};
+  let clu=!C.cNeed?{cls:"off",t:"nicht nötig"}:C.cWorst==="miss"?{cls:"bad",t:`nötig · ${C.cGaps.length} fehlt`}:C.cWorst==="open"?{cls:"warn",t:`nötig · ${C.cOpen.length} offen`}:{cls:"ok",t:"nötig · aktuell"};
   const kom={cls:ST_CLS[C.ktWorst],t:KT_HEAD[C.ktWorst]};
+  const P=C.iss?issPflicht():null;
+  if(P&&P.sys.ids.length){const n=P.sys.ohne.length;sys=!v.need?(n?{cls:"bad",t:`nötig · ${n} L2 ohne Test`}:{cls:"ok",t:"nötig · L2 getestet"}):n?{cls:"bad",t:sys.t+` · ${n} L2 ohne Test`}:sys}
+  if(P&&P.cl.ids.length){const n=P.cl.ohne.length;clu=!C.cNeed?(n?{cls:"bad",t:`nötig · ${n} L3 ohne Test`}:{cls:"ok",t:"nötig · L3 getestet"}):n?{cls:"bad",t:clu.t+` · ${n} L3 ohne Test`}:clu}
   return [{n:"System",e:3,...sys},{n:"Cluster",e:2,...clu},{n:"Komponente",e:1,...kom}];
 }
 const lvState=()=>lvOf(S.ctx);
@@ -6740,9 +6798,11 @@ function evalHead(){
 /* ---- Ansicht System (Ebene 3) ---- */
 function renderSys(){
   const C=S.ctx,v=C.v;let h=evalHead("Ebene 3");
-  h+=`<div class="verdict ${v.need?"need":"none"}"><span class="t-idx">Ebene 3 · Systemtest</span><span class="vk">${v.need?"Systemtest nötig":"Kein Systemtest nötig"}${v.need?` <span class="st ${v.prio==="hoch"?"bad":"warn"}">Priorität ${v.prio}</span>`:""}</span>
-    <p class="sub">${v.need?vSum(C):"Die Wirkung erreicht keinen anderen Cluster."}</p></div>`;
-  h+=`<ul class="hints">${v.reasons.map(x=>`<li class="${x.lv}">${esc(x.t)}</li>`).join("")}</ul>`;
+  const P=C.iss?issPflicht():null,pS=P&&P.sys.ids.length?P.sys:null,need=v.need||!!pS;
+  const l2t=!pS?"":pS.ohne.length?` SWE.6 prüft die L2 des Issues: ${pS.ohne.length} von ${pS.ids.length} ohne Systemtest (${pS.ohne.join(", ")}) – unten im Auftrag mit „+ Testfall“ anlegen.`:` SWE.6 prüft die L2 des Issues: alle ${pS.ids.length} haben einen Systemtest.`;
+  h+=`<div class="verdict ${need?"need":"none"}"><span class="t-idx">Ebene 3 · Systemtest</span><span class="vk">${need?"Systemtest nötig":"Kein Systemtest nötig"}${v.need?` <span class="st ${v.prio==="hoch"?"bad":"warn"}">Priorität ${v.prio}</span>`:""}</span>
+    <p class="sub">${esc((v.need?vSum(C):"Die Wirkung erreicht keinen anderen Cluster.")+l2t)}</p></div>`;
+  h+=`<ul class="hints">${v.reasons.map(x=>`<li class="${x.lv}">${esc(pS&&!v.need?x.t.replace(/kein Systemtest nötig/,"Systemtest nur für die L2 des Issues"):x.t)}</li>`).join("")}</ul>`;
   if(S.mode!=="req"){
     const sm=summaries();
     h+=`<div class="sec"><h3>${S.mode==="iss"?"Aus der Kette des Issues":"Requirements in der Änderung"}</h3><ul class="lst">${C.reqs.map(r=>{const c=sm.get(r.id),ke=c.kt.get(r.id);return `<li class="click" tabindex="0" data-req="${esc(r.id)}"><div class="lh"><span class="tid">${esc(r.id)}</span><span class="st neu">${esc(r.chg||(r.review?"Review":r.wk?"Wirkkette":"L4"))}</span></div><div class="chips">${c.v.need?`<span class="st ${c.v.prio==="hoch"?"bad":"warn"}">System${c.v.prio==="hoch"?" · hoch":""}</span>`:'<span class="st off">kein Systemtest</span>'}${c.cNeed?`<span class="st ${X_CLS[c.cWorst]}">Cluster ${X_TXT[c.cWorst]}</span>`:'<span class="st off">kein Clustertest</span>'}<span class="st ${ST_CLS[ke.st]}">Komponente ${KT_HEAD[ke.st]}</span></div><span class="sub">${esc(r.c)} · ${c.v.need?"wirkt nach "+esc(CLUSTERS.filter(x=>c.imp.clHop.has(x)&&!c.imp.origins.has(x)).join(", ")):"bleibt in "+esc(CL[r.c])}</span></li>`}).join("")}</ul></div>`;
@@ -6768,10 +6828,12 @@ function renderSys(){
 function renderClu(){
   const C=S.ctx,cl=S.cl;let h=evalHead("Ebene 2");
   const cg=C.cGaps.length,co=C.cOpen.length,cn=C.cpairs.size,ccl=uniq(C.intra0.map(e=>CL[e.from]));
-  const cCls=!C.cNeed?"ok":C.cWorst==="miss"?"bad":C.cWorst==="open"?"warn":"ok";
-  const cHead=!C.cNeed?"Kein Clustertest nötig":C.cWorst==="miss"?"Clustertest fehlt":C.cWorst==="open"?"Clustertest offen":"Clustertest aktuell";
-  const cTxt=!C.cNeed?"Die Kette erreicht im eigenen Cluster keine andere Komponente."
-    :`${cn} Komponentengrenze${cn>1?"n":""} in ${ccl.join(", ")}. `+(cg?`${cg} Schnittstelle${cg>1?"n":""} ohne Clustertest`:"Jede Schnittstelle hat einen Clustertest")+(co?`, ${co} Clustertest${co>1?"s":""} offen.`:cg?".":", alle aktuell.");
+  const P=C.iss?issPflicht():null,pC=P&&P.cl.ids.length?P.cl:null,l3o=pC?pC.ohne.length:0;
+  const cCls=l3o?"bad":!C.cNeed?"ok":C.cWorst==="miss"?"bad":C.cWorst==="open"?"warn":"ok";
+  const cHead=!C.cNeed&&!pC?"Kein Clustertest nötig":l3o||C.cWorst==="miss"?"Clustertest fehlt":C.cNeed&&C.cWorst==="open"?"Clustertest offen":"Clustertest aktuell";
+  const l3t=!pC?"":l3o?` SWE.5 prüft die L3 des Issues: ${l3o} von ${pC.ids.length} ohne Clustertest (${pC.ohne.join(", ")}).`:` SWE.5 prüft die L3 des Issues: alle ${pC.ids.length} haben einen Clustertest.`;
+  const cTxt=(!C.cNeed?"Die Kette erreicht im eigenen Cluster keine andere Komponente."
+    :`${cn} Komponentengrenze${cn>1?"n":""} in ${ccl.join(", ")}. `+(cg?`${cg} Schnittstelle${cg>1?"n":""} ohne Clustertest`:"Jede Schnittstelle hat einen Clustertest")+(co?`, ${co} Clustertest${co>1?"s":""} offen.`:cg?".":", alle aktuell."))+l3t;
   h+=`<div class="verdict k-${cCls}"><span class="t-idx">Ebene 2 · Clustertest</span><span class="vk">${cHead}</span><p class="sub">${esc(cTxt)}</p></div>`;
   if(!C.imp.origins.has(cl))h+=`<ul class="hints"><li class="info">${esc(cl)} ist nicht Ursprung der Auswahl. Im Clustertest kommen seine Eingänge aus Stubs, auf dieser Ebene ist hier nichts betroffen.</li></ul>`;
   if(cn){
@@ -7172,7 +7234,7 @@ function renderKtTbl(){
 /* ===== Ablauf ===== */
 function update(){
   const key=S.mode+"|"+S.sel;
-  S.ctx=buildCtx(curReqs());
+  S.ctx=buildCtx(curReqs());S.ctx.iss=S.mode==="iss"&&issReqs().length>0;
   if(S.selKey!==key){S.selKey=key;const C=S.ctx;S.kreq=C.reqs[0].id;
     S.cl=S.mode==="req"?CL[C.reqs[0].c]:(CLUSTERS.find(cl=>C.intra0.some(e=>CL[e.from]===cl))||CL[C.reqs[0].c])}
   renderSel();renderLevels();
@@ -7723,17 +7785,18 @@ if(window.WBTor&&WBTor.start)WBTor.start(function(){
       var s = S[sk]; if (!s) { el.hidden = true; return; } el.hidden = false;
       var folgt = sk !== k && !!S[k];
       if (au && s.kp && au.schritte && au.schritte[s.kp]) st = au.schritte[s.kp].status || '';
-      var w = WEITER[sk] && S[WEITER[sk]], f = FARBE[st], h = folgt ? S[k] : null, zu = folgt && s.id ? s : null;
+      /* seit 21.12.2026: ist der nächste Schritt dieses Werkzeug selbst, zeigt „weiter“ den danach */
+      var wk = WEITER[sk] === k ? WEITER[k] : WEITER[sk], w = wk && S[wk], f = FARBE[st], h = folgt ? S[k] : null, zu = folgt && s.id ? s : null;
       el.setAttribute('aria-label', (folgt ? 'Issue steht in ' : 'Prozessschritt ') + marke(s));
       var key = [k, sk, ak && ak.id, ak && ak.titel, st, w && w.name].join('|'); if (key === letzt) return; letzt = key;
       var wh = href(w), zh = href(zu);
       el.innerHTML =
         (folgt ? '<span class="wbm-is">Issue in</span>' : '')
         + '<span class="wbm-s"' + (f ? ' title="Schritt ' + esc(f[1]) + ' (KapazitätenPlaner)"' : '') + '><span class="wbm-d" style="background:' + (f ? f[0] : 'transparent') + ';' + (f ? '' : 'border:1px solid currentColor;opacity:.5') + '"></span><b>' + esc(marke(s)) + '</b></span>'
-        + '<span class="wbm-i">' + (ak && ak.id ? '<code>' + esc(ak.id) + '</code> ' + esc(ak.titel || '') + (f ? ' · ' + esc(f[1]) : '') : '<span class="wbm-k">kein aktives Issue – ' + (/[?&]im=arbeitsplatz(&|$)/.test(location.search) ? 'an der Uhr im Produktiv-Dashboard wählen' : 'im Kontor oder KapazitätenPlaner wählen') + '</span>') + '</span>'
+        + '<span class="wbm-i">' + (ak && ak.id ? '<code>' + esc(ak.id) + '</code> ' + esc(ak.titel || '') + (f ? ' · ' + esc(f[1]) : '') : '<span class="wbm-k">kein aktives Issue – ' + (/[?&]im=arbeitsplatz(&|$)/.test(location.search) ? 'an der Uhr im Produktiv-Dashboard wählen' : 'im Arbeitsplatz oder KapazitätenPlaner wählen') + '</span>') + '</span>'
         + (h ? '<span class="wbm-hier" title="Dieses Werkzeug gehört zu ' + esc(marke(h)) + '. Das Issue steht schon bzw. noch in ' + esc(marke(s)) + '.">hier: ' + esc(marke(h)) + ' · nachschlagen'
             + (zu ? (zh ? ' <a href="' + esc(zh) + '" data-wbm-zu="1">zu ' + esc(h.id && h.id === zu.id ? (zu.nr ? zu.nr + ' ' : '') + zu.name : zu.wz) + ' ↩</a>' : '') : '') + '</span>' : '')
-        + (w ? (wh ? '<a href="' + esc(wh) + '" data-wbm-weiter="' + esc(WEITER[sk]) + '">weiter: ' + esc(marke(w)) + ' →</a>' : '<span class="wbm-k">weiter: ' + esc(marke(w)) + '</span>') : '');
+        + (w ? (wh ? '<a href="' + esc(wh) + '" data-wbm-weiter="' + esc(wk) + '">weiter: ' + esc(marke(w)) + ' →</a>' : '<span class="wbm-k">weiter: ' + esc(marke(w)) + '</span>') : '');
       var a = el.querySelector('a[data-wbm-weiter]'); if (a) a.addEventListener('click', function(e){ oeffnen(w, e); });
       var b = el.querySelector('a[data-wbm-zu]'); if (b) b.addEventListener('click', function(e){ oeffnen(zu, e); });
     }
