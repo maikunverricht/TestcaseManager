@@ -6314,11 +6314,44 @@ const AB=(function(){
   if(info.stand&&bn(info.stand))CUR=info.stand;
   if(info.vorher&&bn(info.vorher))PREV=info.vorher;
   /* Verweise der Tests auf Requirements, die es im Stand nicht mehr gibt, fallen weg */
-  const ids=new Set(REQS.map(r=>r.id));
+  const ids=new Set(REQS.map(r=>r.id));Object.values(d.auftraege||{}).forEach(a=>(a.reqs||[]).forEach(r=>ids.add(r.id)));
   [TESTS,CTESTS].forEach(L=>L.forEach(t=>{if(Array.isArray(t.reqs))t.reqs=t.reqs.filter(id=>ids.has(id))}));
   return info;
 })();
-window.addEventListener("storage",e=>{if(e.key==="wb-anforderungsbuch-data"||e.key==="wb-schaltplan-data")location.reload()});
+window.addEventListener("storage",e=>{if(e.key==="wb-anforderungsbuch-data"||e.key==="wb-schaltplan-data"||e.key==="wb-aktiver-auftrag"||e.key==="wb-codecompare-stand"||e.key==="wb-wirkkette-ergebnis")location.reload()});
+/* Seit 21.12.2026 (Maik): Auswahl nach aktivem Issue. Die L4 des Issues (Anforderungsbuch → auftraege)
+   werden zu prüfbaren Requirements; ihre Komponente kommt aus dem Funktions-Tag (Schaltplan → funktionen),
+   sonst aus den Signal-Tags. Dazu als Ursprung: im Review (CodeCompare) geänderte Funktionen ohne L4 und
+   der Bewertungspunkt der Wirkkette (Schaltplan, vorwärts). Signal-Tags gehen in die Kettenverfolgung ein. */
+const AU_IDS=new Set();
+const ISS=(function(){
+  if(NUR_BSP)return null;
+  const lies=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
+  const ab=lies("wb-anforderungsbuch-data");Object.values((ab&&ab.auftraege)||{}).forEach(a=>(a.reqs||[]).forEach(r=>AU_IDS.add(r.id)));
+  const ak=lies("wb-aktiver-auftrag"),iid=ak&&ak.id?String(ak.id):"";if(!iid||!SP)return iid?{iid,titel:ak.titel||"",ids:[],ohne:[],keinSp:!SP}:null;
+  const au=ab&&ab.auftraege&&ab.auftraege[iid],sp=lies("wb-schaltplan-data"),fnx=(sp&&sp.funktionen)||{};
+  const cc=lies("wb-codecompare-stand"),rv=cc?[cc.letzter].concat(cc.verlauf||[]).find(v=>v&&v.auftrag===iid&&Array.isArray(v.funktionen)):null;
+  const wk=lies("wb-wirkkette-ergebnis");
+  const kN=x=>String(x||"").replace(/\(\)$/,"").trim(),namen=new Set(COMPS.map(c=>c.n)),wer=new Map();
+  COMPS.forEach(c=>c.procs.forEach(p=>p.W.forEach(m=>{if(!wer.has(m))wer.set(m,c.n)})));
+  const nk=x=>String(x||"").replace(/[^A-Za-z0-9]/g,"").toLowerCase(),alias=new Map();COMPS.forEach(c=>alias.set(nk(c.n),c.n));
+  const kompFn=fn=>{const x=fnx[kN(fn)];return x&&namen.has(x.fc)?x.fc:null};
+  const kompSig=sig=>{for(const m of sig||[])if(wer.has(m))return wer.get(m);return null};
+  const kompId=id=>{for(const x of String(id).split(/[-_.\s]/)){const a=alias.get(nk(x));if(a)return a}return null};
+  const ids=[],ohne=[];
+  const add=r=>{const da=REQS.find(x=>x.id===r.id);
+    if(da){da.sig=[...new Set([...(da.sig||[]),...(r.sig||[])])];da.iss=iid;if(r.fn)da.fn=r.fn}else REQS.push(r);
+    if(!ids.includes(r.id))ids.push(r.id)};
+  ((au&&au.reqs)||[]).filter(r=>r.ebene===4).forEach(r=>{const c=kompFn(r.fn)||kompSig(r.sig)||kompId(r.id);
+    if(!c){ohne.push(r.id);return}add({id:r.id,c,t:r.t||"",sig:(r.sig||[]).slice(),fn:kN(r.fn),iss:iid,l4:true})});
+  const l4ids=new Set(ids);
+  if(rv)rv.funktionen.forEach(f=>{if(f.status==="entfallen"||(f.l4||[]).some(id=>l4ids.has(id)))return;
+    const c=kompFn(f.name);if(!c)return;const x=fnx[f.name];
+    add({id:f.name+"()",c,t:"Im Review geändert ("+f.status+"): "+f.name+"()",sig:((x&&x.W)||[]).slice(),fn:f.name,iss:iid,review:true})});
+  if(wk&&wk.auftrag===iid&&!wk.beispiel&&wk.richtung==="fwd"&&wk.punkt&&wer.has(wk.punkt))
+    add({id:"Wirkkette "+wk.punkt,c:wer.get(wk.punkt),t:"Bewertungspunkt der Wirkkette im Schaltplan: "+wk.punkt,sig:[wk.punkt],iss:iid,wk:true});
+  return {iid,titel:ak.titel||"",ids,ohne,review:!!rv};
+})();
 /* Mit eigener Wirkkette passen die Beispieltests nicht mehr: es bleiben nur die,
    deren Messages, Cluster und Requirements es im Bestand gibt. */
 if(SP){
@@ -6339,7 +6372,7 @@ if(SP){
 if(TB){
   const clVon=t=>{for(const id of t.reqs||[]){const r=REQS.find(x=>x.id===id);const c=r&&COMPS.find(k=>k.n===r.c);if(c)return c.cl}return ""};
   for(let i=CTESTS.length-1;i>=0;i--){const t=CTESTS[i];if(!CLUSTERS.includes(t.cl))t.cl=clVon(t);if(!CLUSTERS.includes(t.cl))CTESTS.splice(i,1)}
-  const reqIds=new Set(REQS.map(r=>r.id));[TESTS,CTESTS].forEach(L=>L.forEach(t=>{t.reqs=(t.reqs||[]).filter(id=>reqIds.has(id))}));
+  const reqIds=new Set(REQS.map(r=>r.id));AU_IDS.forEach(id=>reqIds.add(id));[TESTS,CTESTS].forEach(L=>L.forEach(t=>{t.reqs=(t.reqs||[]).filter(id=>reqIds.has(id))}));
   CTEST.clear();CTESTS.forEach(t=>CTEST.set(t.id,t));
 }
 /* Kopfzeile: woher Wirkkette und Requirements stammen */
@@ -6374,10 +6407,15 @@ const CL_OUT=new Map(CLUSTERS.map(c=>[c,new Set()]));COMPS.forEach(c=>c.procs.fo
 const MSGS=[...PROD.keys()];
 const MSG_RE=MSGS.map(m=>[m,new RegExp("(^|[^A-Za-z0-9_])"+reEsc(m)+(m.endsWith("()")?"":"(?![A-Za-z0-9_(])"))]);
 const mentioned=t=>MSG_RE.filter(([,re])=>re.test(t)).map(([m])=>m);
+/* Seit 21.12.2026: Signalgruppen = SystemInterfaces (Schaltplan) mit Datenblatt (Anforderungsbuch). Eine Clustergrenze gehört zur Gruppe ihrer Message. */
+const GRP=(function(){const m=new Map();if(NUR_BSP)return m;const lies=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
+  const sp=lies("wb-schaltplan-data"),ab=lies("wb-anforderungsbuch-data"),db=new Map(((ab&&ab.interfaces)||[]).map(g=>[g.id,g]));
+  ((sp&&sp.interfaces)||[]).concat((ab&&ab.interfaces)||[]).forEach(g=>(g.signale||[]).forEach(x=>{if(!m.has(x))m.set(x,Object.assign({},db.get(g.id)||{},g))}));return m})();
+const grpTxt=ms=>{const g=uniqBy(ms.map(x=>GRP.get(x)).filter(Boolean),x=>x.id);return g.length?g.map(x=>x.id+(x.name?" · "+x.name:"")).join(", "):""};
 
 /* Regel 1: Ausgänge und Eingänge eines Requirements */
 function links(r){
-  const comp=COMP.get(r.c),ment=mentioned(r.t),writes=new Set(comp.procs.flatMap(p=>p.W));
+  const comp=COMP.get(r.c),ment=uniq(mentioned(r.t).concat((r.sig||[]).filter(m=>PROD.has(m)))),writes=new Set(comp.procs.flatMap(p=>p.W));
   const cand=ment.filter(m=>writes.has(m)),ins=new Set(ment.filter(m=>!writes.has(m)));
   for(const w of cand){const p=comp.procs.find(p=>p.W.includes(w));for(const m of p.R)if(m!==w&&cand.includes(m))ins.add(m)}
   let out=cand.filter(m=>!ins.has(m));if(!out.length&&cand.length)out=cand;
@@ -6562,11 +6600,14 @@ function proposal(f){
 /* ===== Zustand ===== */
 const S={mode:"req",sel:"SWR-SCRDos-010",depth:2,phys:false,cy:null,cy2:null,raf:0,raf2:0,summ:null,cl:null,kreq:null,selKey:null};
 const chgReqs=()=>REQS.filter(r=>r.chg);
-const curReqs=()=>S.mode==="chg"?chgReqs():[REQ.get(S.sel)];
+const issReqs=()=>ISS?ISS.ids.map(id=>REQ.get(id)).filter(Boolean):[];
+if(issReqs().length)S.mode="iss";
+if(!REQ.has(S.sel)&&REQS.length)S.sel=REQS[0].id;
+const curReqs=()=>S.mode==="chg"?chgReqs():S.mode==="iss"&&issReqs().length?issReqs():[REQ.get(S.sel)];
 
 function summaries(){
   const key=S.depth+"|"+S.phys;if(S.summ&&S.summ.key===key)return S.summ.map;
-  const map=new Map();for(const r of REQS)map.set(r.id,buildCtx([r]));map.set("__chg",buildCtx(chgReqs()));S.summ={key,map};return map;
+  const map=new Map();for(const r of REQS)map.set(r.id,buildCtx([r]));map.set("__chg",buildCtx(chgReqs()));if(issReqs().length)map.set("__iss",buildCtx(issReqs()));S.summ={key,map};return map;
 }
 
 /* ===== Anzeige ===== */
@@ -6606,12 +6647,13 @@ function ringSvg(L,big,act){
 }
 const CHEVD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 function stepSeq(){return ["__chg",...chgReqs().map(r=>r.id)]}
-function stepPos(){const q=stepSeq();return S.mode==="chg"?0:q.indexOf(S.sel)}
+function stepPos(){const q=stepSeq();return S.mode==="chg"?0:S.mode==="iss"?-1:q.indexOf(S.sel)}
 function renderLevels(){
   const L=lvState(),C=S.ctx,n=chgReqs().length,pos=stepPos(),key=S.mode+"|"+S.sel;
   const draw=S.bandKey!==key;S.bandKey=key;
   let eye,title,sub;
   if(S.mode==="chg"){eye="Auswahl · ganze Änderung";title=`Änderung ${PREV} → ${CUR}`;sub=`${n} geänderte oder neue Requirements zusammen`}
+  else if(S.mode==="iss"){eye="Auswahl · aktives Issue";title=ISS.iid;sub=issSub()}
   else{const r=C.reqs[0];eye=r.chg?`Auswahl · ${r.chg} in ${CUR}`:"Auswahl · Requirement";title=r.id;sub=`${r.c} · Cluster ${CL[r.c]}`}
   const posT=pos===0?`alle ${n}`:pos>0?`${pos} / ${n}`:"–";
   document.querySelectorAll(".lvls").forEach(el=>{const me=+el.dataset.i;
@@ -6624,7 +6666,7 @@ function renderLevels(){
       <div class="shell${draw&&!REDUCE?" draw":""}" title="Innen Komponente, Mitte Cluster, außen System">${ringSvg(L,true,me<3?me:-1)}</div>
       <div class="lvl3">${L.map((x,i)=>`<button type="button" class="lvb${i===me?" on":""}" data-go="${i}" data-hl="${i}"${i===me?' aria-current="page"':""}><span class="lvn">${x.e} · ${x.n}</span><span class="st ${x.cls}">${esc(x.t)}</span></button>`).join("")}</div>
     </div>`});
-  document.querySelectorAll(".evh").forEach(h=>{const x=L[+h.dataset.i];h.innerHTML=`<span>${esc(S.mode==="chg"?`Änderung ${PREV} → ${CUR}`:C.reqs[0].id)}</span><span class="st ${x.cls}">${esc(x.t)}</span>`});
+  document.querySelectorAll(".evh").forEach(h=>{const x=L[+h.dataset.i];h.innerHTML=`<span>${esc(S.mode==="chg"?`Änderung ${PREV} → ${CUR}`:S.mode==="iss"?`Issue ${ISS.iid}`:C.reqs[0].id)}</span><span class="st ${x.cls}">${esc(x.t)}</span>`});
 }
 /* Ring zur Zeile hervorheben, über die der Zeiger fährt */
 document.addEventListener("mouseover",e=>{const b=e.target.closest(".lvb");const band=e.target.closest(".band");if(band)band.dataset.hl=b?b.dataset.hl:""});
@@ -6653,6 +6695,8 @@ function renderPickList(){
   const hit=r=>(!only||r.chg)&&(!q||(r.id+" "+r.c+" "+CL[r.c]+" "+r.t).toLowerCase().includes(q));
   let h="";
   if(!q||("änderung "+PREV+" "+CUR).toLowerCase().includes(q)){
+    if(issReqs().length)h+=`<button type="button" class="pk-row pk-chg${S.mode==="iss"?" cur":""}" data-pickv="__iss" role="option" aria-selected="${S.mode==="iss"}"><span class="ring-mini">${ringSvg(lvOf(sm.get("__iss")),false)}</span><span class="pk-id">Issue ${esc(ISS.iid)}</span><span class="pk-t">${esc(issSub())}</span></button>`;
+    else if(ISS&&ISS.iid)h+=`<div class="pk-row pk-chg" aria-disabled="true"><span class="pk-id">Issue ${esc(ISS.iid)}</span><span class="pk-t">${ISS.keinSp?"braucht die Wirkkette aus dem Schaltplan":"keine L4 mit Funktion oder Signal einer Komponente"}</span></div>`;
     h+=`<button type="button" class="pk-row pk-chg${S.mode==="chg"?" cur":""}" data-pickv="__chg" role="option" aria-selected="${S.mode==="chg"}"><span class="ring-mini">${ringSvg(lvOf(sm.get("__chg")),false)}</span><span class="pk-id">Änderung ${PREV} → ${CUR}</span><span class="pk-t">alle ${chgReqs().length} geänderten oder neuen Requirements zusammen</span></button>`;
   }
   for(const cl of CLUSTERS){
@@ -6662,7 +6706,9 @@ function renderPickList(){
   }
   $("#pkList").innerHTML=h||'<p class="pk-empty">Nichts gefunden.</p>';
 }
-function choose(v){if(v==="__chg")S.mode="chg";else{S.mode="req";S.sel=v}const b=closePicker();update();
+function issSub(){const R=issReqs(),l4=R.filter(r=>r.l4||(r.iss&&!r.review&&!r.wk)).length,rv=R.filter(r=>r.review).length,wk=R.some(r=>r.wk);
+  return [l4+" L4",rv?rv+" im Review geänderte Funktion"+(rv>1?"en":"")+" ohne L4":"",wk?"Wirkkette":"",ISS.ohne.length?ISS.ohne.length+" L4 ohne Komponente":""].filter(Boolean).join(" · ")}
+function choose(v){if(v==="__chg")S.mode="chg";else if(v==="__iss")S.mode="iss";else{S.mode="req";S.sel=v}const b=closePicker();update();
   const nb=document.querySelectorAll(".slide")[Dock.active].querySelector("[data-pick]");if(nb&&b)nb.focus({preventScroll:true})}
 function step(d){const q=stepSeq(),i=stepPos(),n=q.length;let k=i<0?(d>0?1:n-1):(i+d+n)%n;choose(q[k])}
 document.addEventListener("click",e=>{
@@ -6686,6 +6732,7 @@ document.addEventListener("scroll",e=>{if(pkBtn&&!PK.contains(e.target))closePic
 function evalHead(){
   const C=S.ctx;
   if(S.mode==="chg")return `<p class="sub" style="margin:0">${C.reqs.length} Requirements geändert oder neu zwischen ${PREV} und ${CUR}</p>`;
+  if(S.mode==="iss")return `<p class="sub" style="margin:0">Issue ${esc(ISS.iid)}${ISS.titel?" · "+esc(ISS.titel):""} · ${esc(issSub())}</p>${ISS.ohne.length?`<p class="sub" style="margin:4px 0 0">Ohne Komponente (Funktions-Tag fehlt oder unbekannt): ${ISS.ohne.map(esc).join(", ")}</p>`:""}`;
   const r=C.reqs[0];
   return `<p class="sub" style="margin:0">${esc(r.c)} · Cluster ${esc(CL[r.c])}${r.chg?` · <span class="st neu">${esc(r.chg)}</span>`:""}</p><p class="rq">${esc(r.t)}</p>`;
 }
@@ -6696,9 +6743,9 @@ function renderSys(){
   h+=`<div class="verdict ${v.need?"need":"none"}"><span class="t-idx">Ebene 3 · Systemtest</span><span class="vk">${v.need?"Systemtest nötig":"Kein Systemtest nötig"}${v.need?` <span class="st ${v.prio==="hoch"?"bad":"warn"}">Priorität ${v.prio}</span>`:""}</span>
     <p class="sub">${v.need?vSum(C):"Die Wirkung erreicht keinen anderen Cluster."}</p></div>`;
   h+=`<ul class="hints">${v.reasons.map(x=>`<li class="${x.lv}">${esc(x.t)}</li>`).join("")}</ul>`;
-  if(S.mode==="chg"){
+  if(S.mode!=="req"){
     const sm=summaries();
-    h+=`<div class="sec"><h3>Requirements in der Änderung</h3><ul class="lst">${C.reqs.map(r=>{const c=sm.get(r.id),ke=c.kt.get(r.id);return `<li class="click" tabindex="0" data-req="${esc(r.id)}"><div class="lh"><span class="tid">${esc(r.id)}</span><span class="st neu">${esc(r.chg)}</span></div><div class="chips">${c.v.need?`<span class="st ${c.v.prio==="hoch"?"bad":"warn"}">System${c.v.prio==="hoch"?" · hoch":""}</span>`:'<span class="st off">kein Systemtest</span>'}${c.cNeed?`<span class="st ${X_CLS[c.cWorst]}">Cluster ${X_TXT[c.cWorst]}</span>`:'<span class="st off">kein Clustertest</span>'}<span class="st ${ST_CLS[ke.st]}">Komponente ${KT_HEAD[ke.st]}</span></div><span class="sub">${esc(r.c)} · ${c.v.need?"wirkt nach "+esc(CLUSTERS.filter(x=>c.imp.clHop.has(x)&&!c.imp.origins.has(x)).join(", ")):"bleibt in "+esc(CL[r.c])}</span></li>`}).join("")}</ul></div>`;
+    h+=`<div class="sec"><h3>${S.mode==="iss"?"Aus der Kette des Issues":"Requirements in der Änderung"}</h3><ul class="lst">${C.reqs.map(r=>{const c=sm.get(r.id),ke=c.kt.get(r.id);return `<li class="click" tabindex="0" data-req="${esc(r.id)}"><div class="lh"><span class="tid">${esc(r.id)}</span><span class="st neu">${esc(r.chg||(r.review?"Review":r.wk?"Wirkkette":"L4"))}</span></div><div class="chips">${c.v.need?`<span class="st ${c.v.prio==="hoch"?"bad":"warn"}">System${c.v.prio==="hoch"?" · hoch":""}</span>`:'<span class="st off">kein Systemtest</span>'}${c.cNeed?`<span class="st ${X_CLS[c.cWorst]}">Cluster ${X_TXT[c.cWorst]}</span>`:'<span class="st off">kein Clustertest</span>'}<span class="st ${ST_CLS[ke.st]}">Komponente ${KT_HEAD[ke.st]}</span></div><span class="sub">${esc(r.c)} · ${c.v.need?"wirkt nach "+esc(CLUSTERS.filter(x=>c.imp.clHop.has(x)&&!c.imp.origins.has(x)).join(", ")):"bleibt in "+esc(CL[r.c])}</span></li>`}).join("")}</ul></div>`;
   }
   if(C.pairs.size){
     const ps=[...C.pairs.values()].sort((a,b)=>a.h-b.h||(SEVX[a.st]-SEVX[b.st])||CLUSTERS.indexOf(a.a)-CLUSTERS.indexOf(b.a));
@@ -6706,7 +6753,7 @@ function renderSys(){
     h+=`<div class="sec"><h3>Über Clustergrenzen <span class="sub">${nr} Pflicht${ps.length>nr?` · ${ps.length-nr} mittelbar`:""}</span></h3><ul class="lst">${ps.map(p=>{
       const tests=uniq(p.items.flatMap(f=>f.cov));
       const why=p.h===1?"unmittelbar":C.imp.origins.has(p.b)?"zurück zum Ursprung":"Stufe "+p.h;
-      return `<li class="click${p.req?"":" hintli"}" tabindex="0" data-pair="${esc(p.a+">"+p.b)}"><div class="lh"><i class="dot ${p.st}"></i><b>${esc(p.a)} → ${esc(p.b)}</b><span class="sub">${why}</span><span class="st ${X_CLS[p.st]}">${p.req?X_TXT[p.st]:p.hintMiss?"Hinweis · ohne Test":"Hinweis"}</span></div>
+      return `<li class="click${p.req?"":" hintli"}" tabindex="0" data-pair="${esc(p.a+">"+p.b)}"><div class="lh"><i class="dot ${p.st}"></i><b>${esc(p.a)} → ${esc(p.b)}</b><span class="sub">${why}</span>${grpTxt(p.items.map(f=>f.m))?`<span class="st off" title="Signalgruppe (SystemInterface)">${esc(grpTxt(p.items.map(f=>f.m)))}</span>`:""}<span class="st ${X_CLS[p.st]}">${p.req?X_TXT[p.st]:p.hintMiss?"Hinweis · ohne Test":"Hinweis"}</span></div>
         <div class="chips">${uniqBy(p.items,f=>f.m).map(f=>msgChip(f,p.items.some(x=>x.m===f.m&&x.req&&x.st==="miss")?"miss":"")).join("")}</div>
         ${tests.length?`<span class="sub">geprüft von ${tests.map(id=>`${esc(id)} (${ST_TXT[C.tst.get(id).st]})`).join(", ")}</span>`:'<span class="sub">kein Systemtest prüft diese Grenze</span>'}</li>`}).join("")}</ul></div>`;
   }
@@ -6810,10 +6857,10 @@ function renderKom(){
   /* Bewertung Ebene 1 mit Testplan über alle Ebenen */
   let h=evalHead("Ebene 1");
   const kw=C.ktWorst,kc=ST_CLS[kw],regOpen=C.ktReg.filter(e=>e.st!=="ok").length;
-  const ktTxt=S.mode==="chg"
+  const ktTxt=S.mode!=="req"
     ?Object.entries(C.ktDirect.reduce((a,e)=>(a[e.st]=(a[e.st]||0)+1,a),{})).sort((a,b)=>SEV[a[0]]-SEV[b[0]]).map(([st,n])=>`${n} ${KT_HEAD[st]}`).join(" · ")
     :(C.ktDirect[0].k?`${C.ktDirect[0].k.id}: ${C.ktDirect[0].why}`:`Kein Komponententest für ${C.ktDirect[0].r.id}. Ein Test auf höherer Ebene ersetzt ihn nicht`);
-  h+=`<div class="verdict k-${kc}"><span class="t-idx">Ebene 1 · Komponententest</span><span class="vk">${S.mode==="chg"?(kw==="ok"?"Alle aktuell":"Komponententests offen"):"Komponententest "+KT_HEAD[kw]}</span>
+  h+=`<div class="verdict k-${kc}"><span class="t-idx">Ebene 1 · Komponententest</span><span class="vk">${S.mode!=="req"?(kw==="ok"?"Alle aktuell":"Komponententests offen"):"Komponententest "+KT_HEAD[kw]}</span>
     <p class="sub">${esc(ktTxt)}${regOpen?`. Dazu ${regOpen} Regressionstest${regOpen>1?"s":""} derselben Komponente.`:"."}</p></div>`;
   const s1=C.ktDirect.filter(e=>e.st!=="ok"),s2=C.ktReg.filter(e=>e.st!=="ok"),gN=C.gaps.reduce((a,g)=>a+g.items.length,0),cg=C.cGaps.length,co=C.cOpen.length;
   const ktLi=e=>`<li><div class="lh"><span class="tid">${esc(e.k?e.k.id:e.r.id)}</span><span class="st ${ST_CLS[e.st]}">${e.k?ST_TXT[e.st]:"neu anlegen"}</span>${e.k?befundKnopf(e.k,"SWE.4"):""}</div><span class="sub">${esc(e.why)}</span></li>`;
@@ -6845,7 +6892,7 @@ function baseStyle(T){return [
 function clLabel(cl){
   const C=S.ctx,x=C.cl.get(cl),n=COMPS.filter(c=>c.cl===cl).length,L=[cl];
   if(x.isO){
-    L.push(S.mode==="chg"?"● geändert":"● Ursprung");
+    L.push(S.mode==="chg"?"● geändert":S.mode==="iss"?"● Issue":"● Ursprung");
   }else if(x.hop!=null)L.push("Stufe "+x.hop);else L.push(n+" Komponente"+(n>1?"n":""));
   if(x.st==="miss")L.push(`⚠ ${x.miss} fehlt${x.openT?` · ${x.openT} offen`:""}`);
   else if(x.st==="open")L.push(`⚠ ${x.openT} Test${x.openT>1?"s":""} offen`);
@@ -7460,12 +7507,26 @@ if(window.WBTor&&WBTor.start)WBTor.start(function(){
   let offenFuer=null,darf=false;
   const darfJetzt=()=>!NUR_BSP&&!(window.WBTor&&WBTor.zu&&WBTor.zu());
   const TD="wb-testcasemanager-data";
+  /* Seit 21.12.2026: Stimulus und Erwartung aus dem Anforderungstext, den Signal-Tags und dem Datenblatt der Signalgruppen */
+  function vorschlag(r){
+    const ab=lies("wb-anforderungsbuch-data"),gs=(ab&&ab.interfaces)||[];
+    const sig=[...new Set([...(r.sig||[]),...gs.filter(g=>(r.ifs||[]).includes(g.id)).flatMap(g=>g.signale||[])])];
+    const blatt=m=>gs.find(g=>(g.signale||[]).includes(m)&&(g.min||g.max||g.ersatz||g.raster||g.einheit));
+    const v=[],e=[];
+    sig.forEach(m=>{const g=blatt(m),eh=g&&g.einheit?" "+g.einheit:"";
+      if(g&&(g.min||g.max))v.push(`${m} über den Bereich ${g.min||"…"} bis ${g.max||"…"}${eh} anregen, an beiden Grenzen und knapp außerhalb`);
+      else v.push(`${m} anregen bzw. beobachten`);
+      if(g&&g.ersatz)e.push(`${m} ungültig oder außerhalb des Bereichs → Ersatzwert ${g.ersatz}${eh}${g.diagnose?", Diagnose "+g.diagnose:""}`);
+      if(g&&(g.raster||g.latenz))e.push(`${m} im Raster ${g.raster||"–"}${g.latenz?", Latenz höchstens "+g.latenz:""}`)});
+    return {vor:v.join("\n"),erw:["Erfüllt, wenn: "+(r.t||r.id)].concat(e).join("\n")};
+  }
   function formZeile(r,soll){
+    const vs=vorschlag(r);
     const vor=soll==="sys"?"Systemtest":soll==="cl"?"Clustertest":"Unittest";
     return `<tr class="form"><td></td><td colspan="5"><form class="au-form" data-fuer="${esc(r.id)}" data-eb="${soll}">
       <label class="voll">Titel<input name="t" required value="${esc(vor+": "+(r.t||r.id).slice(0,90))}"></label>
-      <label>Vorgehen / Stimulus<textarea name="vor" placeholder="Was wird angeregt, in welchem Zustand?"></textarea></label>
-      <label>Erwartetes Ergebnis<textarea name="erw" placeholder="Woran ist die Anforderung erfüllt?"></textarea></label>
+      <label>Vorgehen / Stimulus<textarea name="vor" placeholder="Was wird angeregt, in welchem Zustand?">${esc(vs.vor)}</textarea></label>
+      <label>Erwartetes Ergebnis<textarea name="erw" placeholder="Woran ist die Anforderung erfüllt?">${esc(vs.erw)}</textarea></label>
       ${soll==="kom"?'<label>Art<select name="art"><option value="">Unittest</option><option value="weakspot">Weakspottest</option></select></label>':""}
       ${soll==="sys"?'<label>Umgebung<input name="env" placeholder="z. B. HiL, Fahrzeug"></label>':""}
       <div class="knoepfe"><button type="submit" class="pill">Testfall anlegen</button><button type="button" class="pill" data-abbruch>Abbrechen</button><span class="fehler" role="alert"></span></div>
