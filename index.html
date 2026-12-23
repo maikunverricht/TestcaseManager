@@ -22,7 +22,7 @@ button,[role="button"],select{min-height:24px}
 button{min-width:24px}
 
 /* Design-Check 19.11.2026: Akzentfarben als Text im hellen Modus dunkler */
-html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
+html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E;--rot-text:#B3261E;--over-text:#A23F1B}
 
 /* Design-Check 19.11.2026: Detailspalte einklappbar */
 .main.dz{grid-template-columns:minmax(0,1fr) 40px}
@@ -64,7 +64,7 @@ html.im-ap .nav:not(:has(.nav-r > :not([hidden]):not(.clock):not(#themeBtn):not(
   --free:#63D9C4; --free-ink:#63D9C4; --over:#EE8E6A; --red-ink:#E8646E; --info:#7FA9F5;
   --em-1:#F2B33D; --em-2:#F7D68C; --em-3:#63D9C4;
   --glow-a:rgba(242,179,61,.10); --glow-t:rgba(99,217,196,.08);
-  --shadow:0 18px 46px -22px rgba(0,0,0,.75); --shadow-lg:0 30px 80px -30px rgba(0,0,0,.85);
+  --shadow:0 1px 2px rgba(0,0,0,.45),0 14px 30px -16px rgba(0,0,0,.7);--pd-flaeche:#121A25;--pd-kante:rgba(255,255,255,.14); --shadow-lg:0 2px 5px rgba(0,0,0,.45),0 22px 44px -16px rgba(0,0,0,.8);
   --display:"Archivo","Helvetica Neue",Arial,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
   --max:1280px; --pad:22px; --t-s:.25s;
@@ -73,7 +73,7 @@ html.im-ap .nav:not(:has(.nav-r > :not([hidden]):not(.clock):not(#themeBtn):not(
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
   color-scheme:light;
   --void:#EEF1F6;
-  --bg-grad:linear-gradient(175deg,#F5F7FA 0%,#EAEEF4 38%,#E6EBF2 68%,#F2F4F8 100%);
+  --bg-grad:linear-gradient(165deg,#F4F7FD 0%,#E6EDFA 45%,#DCE6F7 75%,#EEF2FA 100%);
   --glass:rgba(255,255,255,.62); --film:rgba(255,255,255,.55); --surface:rgba(250,251,253,.94); --surface-solid:#F8FAFC;
   --glass-edge:rgba(17,25,35,.10);
   --text:#111923; --text-2:#4A5563; --text-3:#5B6573;
@@ -82,13 +82,13 @@ html.im-ap .nav:not(:has(.nav-r > :not([hidden]):not(.clock):not(#themeBtn):not(
   --free:#2FA894; --free-ink:#17806D; --over:#D2704A; --red-ink:#C6404E; --info:#3F6FCB;
   --em-1:#B8791A; --em-2:#8E7A26; --em-3:#14796A;
   --glow-a:rgba(224,162,31,.13); --glow-t:rgba(47,168,148,.10);
-  --shadow:0 20px 44px -24px rgba(20,36,60,.38); --shadow-lg:0 30px 70px -34px rgba(30,40,60,.42);
+  --shadow:0 1px 2px rgba(38,56,112,.14),0 12px 26px -14px rgba(38,56,112,.30);--pd-flaeche:#FCFDFF;--pd-kante:#fff; --shadow-lg:0 2px 5px rgba(38,56,112,.16),0 22px 40px -16px rgba(38,56,112,.40);
   --dacc:#E0A21F; --plate-1:#FFFFFF; --plate-2:#E8EDF5; --plate-rim:#FFFFFF; --bead-ink:#11202B; --dock-shadow:rgba(20,36,60,.22); --wash-o:.22; --wipe-blend:multiply; --dock-name:var(--text-2); --lv-sys:#E0A21F; --lv-clu:#2FA894; --lv-kom:#3F6FCB;
 }}
 :root[data-theme="light"]{
   color-scheme:light;
   --void:#EEF1F6;
-  --bg-grad:linear-gradient(175deg,#F5F7FA 0%,#EAEEF4 38%,#E6EBF2 68%,#F2F4F8 100%);
+  --bg-grad:linear-gradient(165deg,#F4F7FD 0%,#E6EDFA 45%,#DCE6F7 75%,#EEF2FA 100%);
   --glass:rgba(255,255,255,.62); --film:rgba(255,255,255,.55); --surface:rgba(250,251,253,.94); --surface-solid:#F8FAFC;
   --glass-edge:rgba(17,25,35,.10);
   --text:#111923; --text-2:#4A5563; --text-3:#5B6573;
@@ -97,7 +97,7 @@ html.im-ap .nav:not(:has(.nav-r > :not([hidden]):not(.clock):not(#themeBtn):not(
   --free:#2FA894; --free-ink:#17806D; --over:#D2704A; --red-ink:#C6404E; --info:#3F6FCB;
   --em-1:#B8791A; --em-2:#8E7A26; --em-3:#14796A;
   --glow-a:rgba(224,162,31,.13); --glow-t:rgba(47,168,148,.10);
-  --shadow:0 20px 44px -24px rgba(20,36,60,.38); --shadow-lg:0 30px 70px -34px rgba(30,40,60,.42);
+  --shadow:0 1px 2px rgba(38,56,112,.14),0 12px 26px -14px rgba(38,56,112,.30);--pd-flaeche:#FCFDFF;--pd-kante:#fff; --shadow-lg:0 2px 5px rgba(38,56,112,.16),0 22px 40px -16px rgba(38,56,112,.40);
   --dacc:#E0A21F; --plate-1:#FFFFFF; --plate-2:#E8EDF5; --plate-rim:#FFFFFF; --bead-ink:#11202B; --dock-shadow:rgba(20,36,60,.22); --wash-o:.22; --wipe-blend:multiply; --dock-name:var(--text-2); --lv-sys:#E0A21F; --lv-clu:#2FA894; --lv-kom:#3F6FCB;
 }
 :root[data-theme="dark"]{
@@ -112,7 +112,7 @@ html.im-ap .nav:not(:has(.nav-r > :not([hidden]):not(.clock):not(#themeBtn):not(
   --free:#63D9C4; --free-ink:#63D9C4; --over:#EE8E6A; --red-ink:#E8646E; --info:#7FA9F5;
   --em-1:#F2B33D; --em-2:#F7D68C; --em-3:#63D9C4;
   --glow-a:rgba(242,179,61,.10); --glow-t:rgba(99,217,196,.08);
-  --shadow:0 18px 46px -22px rgba(0,0,0,.75); --shadow-lg:0 30px 80px -30px rgba(0,0,0,.85);
+  --shadow:0 1px 2px rgba(0,0,0,.45),0 14px 30px -16px rgba(0,0,0,.7);--pd-flaeche:#121A25;--pd-kante:rgba(255,255,255,.14); --shadow-lg:0 2px 5px rgba(0,0,0,.45),0 22px 44px -16px rgba(0,0,0,.8);
   --dacc:#F2B33D; --plate-1:#1B2633; --plate-2:#0B1016; --plate-rim:#FFFFFF; --bead-ink:#0A0F16; --dock-shadow:rgba(0,0,0,.5); --wash-o:.3; --wipe-blend:normal; --dock-name:var(--dacc); --lv-sys:#F2B33D; --lv-clu:#63D9C4; --lv-kom:#8FB8E8;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -198,7 +198,7 @@ table.au-t{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:12px}
 .au-t .tst{display:inline-flex;align-items:center;gap:5px;margin:0 8px 3px 0;font:500 12px/1.3 var(--mono);white-space:nowrap}
 .au-t .st{font:600 12px/1 var(--mono);padding:3px 7px;border-radius:100px;border:1px solid var(--line);white-space:nowrap}
 .au-t .st.ok{color:var(--free-ink);border-color:color-mix(in srgb,var(--free) 45%,transparent)}
-.au-t .st.warn{color:var(--over);border-color:color-mix(in srgb,var(--over) 45%,transparent)}
+.au-t .st.warn{color:var(--over-text,var(--over));border-color:color-mix(in srgb,var(--over) 45%,transparent)}
 /* Seit 19.11.2026: Testfälle links im V spezifizieren */
 .au-t .st.spez{color:var(--text-2);border-style:dashed}
 .au-t .neu{font:600 12px/1 var(--mono);padding:4px 9px;border-radius:100px;border:1px solid var(--line-strong,var(--line));background:transparent;color:var(--text);cursor:pointer;margin-top:4px;min-height:24px}
@@ -214,7 +214,7 @@ table.au-t{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:12px}
 .au-form .knoepfe{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .au-form .fehler{color:var(--red-ink);font-size:12px}
 @media (max-width:700px){.au-form{grid-template-columns:1fr}}
-.au-t .st.bad{color:var(--red-ink);border-color:color-mix(in srgb,var(--red-ink) 45%,transparent)}
+.au-t .st.bad{color:var(--rot-text,var(--red-ink));border-color:color-mix(in srgb,var(--red-ink) 45%,transparent)}
 @media (max-width:620px){.au-t td.tx{min-width:180px}}
 /* Matrix Requirement ↔ Testfall */
 .tkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
@@ -357,8 +357,8 @@ h1 em{font-style:italic;font-weight:600;background:linear-gradient(94deg,var(--e
 .stat b{color:var(--text);font-weight:500}
 .badge{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber-text,var(--amber));border:1px solid var(--line-hi);border-radius:100px;padding:2px 9px}
 
-.card,.sheet{position:relative;border:1px solid var(--line);border-radius:15px;background:var(--glass);box-shadow:var(--shadow-lg);
-  -webkit-backdrop-filter:blur(15px) saturate(1.3);backdrop-filter:blur(15px) saturate(1.3);padding:14px 16px;min-width:0}
+.card,.sheet{position:relative;border:1px solid var(--line);border-radius:15px;background:var(--pd-flaeche);box-shadow:inset 0 1px 0 var(--pd-kante),var(--shadow);
+  padding:14px 16px;min-width:0}
 .t-idx{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--text-3)}
 h2{margin:1px 0 0;font-size:17px;letter-spacing:-.02em;font-weight:700;font-variation-settings:'wdth' 108;line-height:1.25;text-wrap:balance}
 h3{margin:0;font-size:14.5px;letter-spacing:-.01em;font-weight:700;font-variation-settings:'wdth' 106;text-wrap:balance}
@@ -449,11 +449,11 @@ select.filter{padding-right:8px}
 .hints li.warn::before{background:var(--over)}.hints li.bad::before{background:var(--red-ink)}
 .hints li.warn{border-color:color-mix(in srgb,var(--over) 40%,transparent)}.hints li.bad{border-color:color-mix(in srgb,var(--red-ink) 45%,transparent)}
 .st{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.11em;text-transform:uppercase;border:1px solid currentColor;border-radius:100px;padding:0 7px;line-height:17px;white-space:nowrap}
-.st.ok{color:var(--free-ink)}.st.warn{color:var(--over)}.st.bad{color:var(--red-ink)}.st.neu{color:var(--amber-text,var(--amber))}.st.off{color:var(--text-3);border-style:dashed}
+.st.ok{color:var(--free-ink)}.st.warn{color:var(--over-text,var(--over))}.st.bad{color:var(--rot-text,var(--red-ink))}.st.neu{color:var(--amber-text,var(--amber))}.st.off{color:var(--text-3);border-style:dashed}
 .chips{display:flex;flex-wrap:wrap;gap:5px}
 .chip{font-family:var(--mono);font-size:12px;padding:1px 9px;border-radius:100px;background:var(--film);border:1px solid var(--line);overflow-wrap:anywhere}
 .chip.hl{border-color:var(--line-hi);background:var(--amber-soft)}
-.chip.miss{border-color:color-mix(in srgb,var(--red-ink) 55%,transparent);color:var(--red-ink)}
+.chip.miss{border-color:color-mix(in srgb,var(--red-ink) 55%,transparent);color:var(--rot-text,var(--red-ink))}
 .tid{font-family:var(--mono);font-size:12px;font-weight:500}
 .lnk{background:none;border:0;padding:0;cursor:pointer;font:inherit;color:var(--text);text-align:left;border-bottom:1px dashed var(--line-strong)}
 .lnk:hover{color:var(--amber-text,var(--amber));border-bottom-color:var(--amber)}
@@ -567,8 +567,8 @@ footer.foot{position:relative;z-index:1;max-width:var(--max);margin:0 auto;paddi
 .lvls{display:block;margin-top:16px}
 .band{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px}
 .plate{position:relative;display:flex;align-items:stretch;flex:1 1 340px;max-width:470px;min-width:0;border:1px solid var(--glass-edge);border-radius:18px;
-  background:linear-gradient(160deg,color-mix(in srgb,var(--dacc) 9%,transparent),transparent 55%),var(--glass);box-shadow:var(--shadow);
-  -webkit-backdrop-filter:blur(15px) saturate(1.3);backdrop-filter:blur(15px) saturate(1.3);transition:border-color var(--t-s)}
+  background:linear-gradient(160deg,color-mix(in srgb,var(--dacc) 9%,transparent),transparent 55%),var(--pd-flaeche);box-shadow:inset 0 1px 0 var(--pd-kante),var(--shadow);
+  transition:border-color var(--t-s)}
 .plate:hover{border-color:color-mix(in srgb,var(--dacc) 45%,var(--glass-edge))}
 .pl-main{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:11px 14px 12px 18px;flex:1 1 auto;min-width:0;border-radius:18px 0 0 18px}
 .pl-main:focus-visible{outline:2px solid var(--dacc);outline-offset:-2px}
@@ -604,6 +604,8 @@ footer.foot{position:relative;z-index:1;max-width:var(--max);margin:0 auto;paddi
 .lvb:hover{background:var(--film)}
 .lvb.on{background:var(--film)}
 .lvb.on .lvn{color:var(--dacc)}
+html[data-theme="light"] :is(.lvb.on .lvn,.pl-main .t-idx,.sd-arrow){color:color-mix(in srgb,var(--dacc) 52%,#111923)}
+html[data-theme="light"] .t-idx[style*="--lv-sys"]{color:var(--amber-text)!important}html[data-theme="light"] .t-idx[style*="--lv-clu"]{color:var(--teal-text)!important}
 .lvb:focus-visible{outline:2px solid var(--dacc);outline-offset:1px}
 .lvn{font-family:var(--mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--text-3);white-space:nowrap}
 @media (max-width:720px){
@@ -891,6 +893,137 @@ dialog.tf::backdrop{background:rgba(0,0,0,.45)}
   window.WBBefund = { knopf:knopf, alsNotiz:alsNotiz, alsWorkitem:alsWorkitem };
 })();
 /* ═══ WBBefund-Ende */</script>
+<script>
+/* ═══ WBHalten-Start ═══ Halten zum Bestätigen – gleich in allen Werkzeugen (seit 22.12.2026, Maik)
+   WBHalten(knopf, tun): 1 s halten (Zeiger, Enter, Leertaste) löst aus, Loslassen bricht ab und sagt es.
+   Ein Klick ohne Zeiger (Screenreader) fragt mit einem zweiten Auslösen nach. Mehrfach aufrufen schadet nicht.
+   WBHalten.in(bereich, auswahl, tun): dasselbe für Knöpfe, die immer wieder neu gezeichnet werden.
+   WBHalten.fragen({ titel, text, knoepfe:[{ text, wert, halten }] }): Dialog für große Folgen, liefert den Wert oder null. */
+function WBHalten(b, tun){
+  if (!b) return;
+  if (b._wbh) { b._wbh.tun = tun; return; }
+  const z = b._wbh = { tun };
+  let t = 0, zuletzt = 0, frage = 0;
+  WBHalten.stil();
+  const los = () => { frage = 0; WBHalten.hinweis(null); z.tun(b); };
+  const an = () => { if (t || b.disabled) return; b.classList.add('haelt'); t = setTimeout(() => { t = 0; zuletzt = Date.now(); b.classList.remove('haelt'); los(); }, 1000); };
+  const aus = () => { if (!t) return; clearTimeout(t); t = 0; zuletzt = Date.now(); b.classList.remove('haelt'); WBHalten.hinweis(b, '1 s gedrückt halten'); };
+  b.classList.add('halten');
+  b.addEventListener('pointerdown', e => { if (e.button === 0) { b.classList.add('halten'); an(); } });
+  ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(x => b.addEventListener(x, aus));
+  b.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); e.stopPropagation(); if (!e.repeat) an(); });
+  b.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); aus(); } });
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (e.detail !== 0 || Date.now() - zuletzt < 400) return;
+    if (Date.now() - frage < 6000) los(); else { frage = Date.now(); WBHalten.hinweis(b, 'Zum Bestätigen noch einmal'); } });
+}
+WBHalten.stil = () => { if (document.getElementById('wbh-stil')) return; const s = document.createElement('style'); s.id = 'wbh-stil';
+  s.textContent = ':where(.halten){position:relative}.halten{isolation:isolate;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}'
+    + '.halten::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,#E5484D 55%,transparent);clip-path:inset(0 100% 0 0);transition:clip-path .25s ease}'
+    + '.halten.haelt::before{clip-path:inset(0);transition:clip-path 1s linear}'
+    + '.wbh-tipp,.wbh-dlg{--f:#17212E;--t:#EDF0F3;--t2:#A3AEBA;--l:rgba(255,255,255,.18);font-family:"Archivo","Helvetica Neue",Arial,sans-serif;color:var(--t);background:var(--f);border:1px solid var(--l)}'
+    + 'html[data-theme="light"] :is(.wbh-tipp,.wbh-dlg){--f:#FCFDFF;--t:#111923;--t2:#4A5563;--l:rgba(17,25,35,.16)}'
+    + '.wbh-tipp{position:fixed;inset:auto;margin:0;padding:6px 11px;border-radius:10px;font-size:13px;line-height:1.3;font-weight:600;pointer-events:none;box-shadow:0 2px 5px rgba(0,0,0,.2),0 14px 28px -12px rgba(0,0,0,.45)}'
+    + '.wbh-dlg{width:min(440px,calc(100vw - 32px));max-width:none;padding:20px;margin:auto;border-radius:18px;box-shadow:0 2px 5px rgba(0,0,0,.25),0 22px 44px -16px rgba(0,0,0,.6)}'
+    + '.wbh-dlg::backdrop{background:rgba(5,8,13,.55)}.wbh-dlg h2{margin:0 0 8px;font-size:18px;line-height:1.25;letter-spacing:-.01em;color:var(--t)}.wbh-dlg p{margin:0;font-size:14px;line-height:1.5;color:var(--t2);white-space:pre-line}'
+    + '.wbh-dlg div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:18px}.wbh-dlg button{min-height:40px;padding:0 16px;border-radius:100px;border:1px solid var(--l);background:transparent;color:var(--t);font:600 14px/1 inherit;font-family:inherit;cursor:pointer}'
+    + '.wbh-dlg button.rot{border-color:color-mix(in srgb,#E5484D 65%,transparent)}.wbh-dlg button:focus-visible{outline:2px solid #E0A21F;outline-offset:2px}';
+  document.head.appendChild(s); };
+WBHalten.hinweis = (b, text) => { let h = document.getElementById('wbh-tipp'); clearTimeout(WBHalten.hT);
+  if (!b) { if (h) h.remove(); return; }
+  if (h) h.remove();
+  h = document.createElement('div'); h.id = 'wbh-tipp'; h.className = 'wbh-tipp'; h.setAttribute('role', 'status');
+  (b.closest('dialog[open]') || document.body).appendChild(h); h.textContent = text;
+  if (h.showPopover) { h.popover = 'manual'; h.showPopover(); } else h.style.zIndex = 2147483600;
+  const r = b.getBoundingClientRect(), w = h.offsetWidth, o = r.top - h.offsetHeight - 6;
+  h.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; h.style.top = (o < 8 ? r.bottom + 6 : o) + 'px';
+  WBHalten.hT = setTimeout(() => h.remove(), 2500); };
+WBHalten.in = (bereich, auswahl, tun) => { if (!bereich) return;
+  const binden = e => { const b = e.target.closest && e.target.closest(auswahl); if (b && bereich.contains(b)) WBHalten(b, tun); };
+  ['pointerover', 'pointerdown', 'focusin', 'click'].forEach(x => bereich.addEventListener(x, binden, true)); };
+WBHalten.fragen = o => new Promise(fertig => { WBHalten.stil();
+  const d = document.createElement('dialog'), zu = w => { if (d.isConnected) { d.close(); d.remove(); } fertig(w); };
+  const h = document.createElement('h2'), p = document.createElement('p'), k = document.createElement('div');
+  d.className = 'wbh-dlg'; h.id = 'wbh-titel'; h.textContent = o.titel; p.textContent = o.text || ''; d.setAttribute('aria-labelledby', 'wbh-titel');
+  const nein = document.createElement('button'); nein.type = 'button'; nein.textContent = 'Abbrechen'; nein.onclick = () => zu(null); k.append(nein);
+  o.knoepfe.forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.text; if (x.halten) { b.className = 'rot'; b.title = '1 s gedrückt halten'; WBHalten(b, () => zu(x.wert)); } else b.onclick = () => zu(x.wert); k.append(b); });
+  d.append(h, p, k); d.addEventListener('cancel', e => { e.preventDefault(); zu(null); }); d.addEventListener('keydown', e => e.stopPropagation());
+  document.body.appendChild(d); d.showModal(); nein.focus(); });
+/* ═══ WBHalten-Ende ═══ */
+/* ═══ WBAufbau-Start ═══ Ruhiger Aufbau und Bewegung – gleich in allen Werkzeugen (seit 23.12.2026, Maik; Regeln: Skill „usability“)
+   WBAufbau({ id, flaeche, stufen, balken, gleiten, menues, spaeter }) – im <head> aufrufen.
+   stufen: Auswahlen in der Reihenfolge des Erfassens, sie erscheinen nacheinander, einmal je Sitzung (sessionStorage wb-aufbau-<id>).
+   flaeche: bleibt leer, bis die Daten gezeichnet sind (höchstens 2,5 s). balken: wachsen von 0. spaeter: Ansicht kommt erst nach einer Eingabe.
+   gleiten: Umschalter, deren Markierung wandert. menues: Menüs, die aus ihrem Knopf wachsen.
+   Tippen oder eine Taste zeigt sofort alles; bei „Bewegung reduzieren“ geschieht nichts davon. */
+function WBAufbau(o){
+  const ruhe = matchMedia('(prefers-reduced-motion:reduce)'), html = document.documentElement, LS = 'wb-aufbau-' + o.id;
+  const EASE = 'cubic-bezier(.22,.61,.36,1)', $$ = s => s ? [...document.querySelectorAll(s)] : [];
+  const da = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  const imBild = e => { const r = e.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 && r.left < innerWidth && r.right > 0; };
+  if (!Element.prototype.animate) return;
+
+  /* ── Aufbau ── */
+  let gesehen = true; try { gesehen = !!sessionStorage.getItem(LS); } catch (e) {}
+  if (!gesehen && !ruhe.matches) {
+    const stil = document.createElement('style'); stil.textContent = o.flaeche ? o.flaeche + '{opacity:0!important}' : ''; document.head.appendChild(stil);
+    let anis = [], io = null, sichtbar = !window.IntersectionObserver;
+    const zeigen = () => stil.remove();
+    const rein = (e, ms) => anis.push(e.animate([{ opacity:0, translate:'0 12px' }, { opacity:1, translate:'0 0' }], { duration:600, delay:ms, easing:EASE, fill:'backwards' }));
+    const wachsen = (e, ms) => { e.style.transformOrigin = 'left center'; anis.push(e.animate([{ scale:'0 1' }, { scale:'1 1' }], { duration:900, delay:ms, easing:EASE, fill:'backwards' })); };
+    const ende = () => { anis.forEach(a => { try { a.finish(); } catch (e) {} }); anis = []; if (io) io.disconnect(); io = null;
+      removeEventListener('pointerdown', ende, true); removeEventListener('keydown', ende, true); };
+    const los = () => {
+      try { sessionStorage.setItem(LS, '1'); } catch (e) {}
+      const alle = [...new Set(o.stufen.flatMap(s => $$(s).filter(da)))], jetzt = alle.filter(imBild), unten = alle.filter(e => !imBild(e));
+      const takt = Math.min(220, 2200 / Math.max(1, jetzt.length)), wann = new Map(jetzt.map((e, i) => [e, i * takt]));
+      jetzt.forEach((e, i) => rein(e, i * takt));
+      $$(o.balken).filter(b => da(b) && imBild(b)).forEach((b, i) => { const k = jetzt.find(e => e.contains(b)); wachsen(b, (k ? wann.get(k) : 0) + 200 + Math.min(i, 12) * 40); });
+      if (window.IntersectionObserver && unten.length) { io = new IntersectionObserver(es => es.filter(x => x.isIntersecting).forEach((x, i) => { io && io.unobserve(x.target); rein(x.target, i * 120); })); unten.forEach(e => io.observe(e)); }
+      zeigen(); addEventListener('pointerdown', ende, true); addEventListener('keydown', ende, true);
+    };
+    if (!sichtbar) { const s = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { sichtbar = true; s.disconnect(); } }); s.observe(html); }
+    let t0 = 0;
+    const warten = () => { const bereit = document.readyState === 'complete' && o.stufen.some(s => $$(s).some(da));
+      if (document.readyState === 'complete' && !t0) t0 = Date.now();
+      if (bereit && sichtbar) { setTimeout(los, 120); return; }
+      if (t0 && sichtbar && Date.now() - t0 > 2500) { zeigen(); if (!o.spaeter || Date.now() - t0 > 600000) return; }
+      setTimeout(warten, t0 && Date.now() - t0 > 2500 ? 300 : 60); };
+    if (o.spaeter) zeigen();
+    warten(); setTimeout(zeigen, 8000);
+  }
+
+  /* ── Markierung gleitet: ein Streifen wandert vom alten zum neuen Knopf und verschwindet wieder ── */
+  const AN = ':is(.an,.on,.active,.akt,[aria-pressed="true"],[aria-selected="true"])';
+  const gewaehlt = k => k && [...k.querySelectorAll('button' + AN + ',[role="tab"]' + AN)].find(da);
+  /* ── Menü wächst aus dem Knopf ── */
+  document.addEventListener('click', e => { if (ruhe.matches || !e.target.closest) return;
+    const k = o.gleiten && e.target.closest(o.gleiten), alt = gewaehlt(k), i = k ? $$(o.gleiten).indexOf(k) : -1;
+    const r0 = alt && alt.getBoundingClientRect(), farbe = alt && getComputedStyle(alt).backgroundColor, knopf = e.target.closest('button,summary,[role="button"]');
+    const offen = new Set($$(o.menues).filter(da));
+    setTimeout(() => requestAnimationFrame(() => {
+      if (r0) { const k2 = k.isConnected ? k : $$(o.gleiten)[i], neu = gewaehlt(k2);
+        if (neu) { const r1 = neu.getBoundingClientRect(), rk = k2.getBoundingClientRect(), cs = getComputedStyle(neu), ziel = cs.backgroundColor;
+          if (Math.abs(r1.left - r0.left) > 2 && Math.abs(r1.top - r0.top) < 2 && !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(ziel)) {
+            const p = document.createElement('i'), ks = getComputedStyle(k2); p.setAttribute('aria-hidden', 'true');
+            if (ks.position === 'static') { k2.style.position = 'relative'; }
+            k2.style.isolation = 'isolate';
+            p.style.cssText = `position:absolute;z-index:-1;pointer-events:none;margin:0;padding:0;border:0;border-radius:${cs.borderRadius};top:${r1.top - rk.top - k2.clientTop + k2.scrollTop}px;height:${r1.height}px;left:0;width:${r1.width}px;background:${ziel}`;
+            k2.appendChild(p);
+            const x = r => r.left - rk.left - k2.clientLeft + k2.scrollLeft, zeit = { duration:380, easing:EASE };
+            neu.animate([{ backgroundColor:'transparent' }, { backgroundColor:'transparent' }], { duration:380 });
+            p.animate([{ translate:x(r0) + 'px 0', width:r0.width + 'px', backgroundColor:farbe }, { translate:x(r1) + 'px 0', width:r1.width + 'px', backgroundColor:ziel }], zeit).finished.catch(() => {}).then(() => p.remove());
+          } } }
+      if (knopf) $$(o.menues).filter(m => da(m) && !offen.has(m)).forEach(m => { const a = knopf.getBoundingClientRect(), b = m.getBoundingClientRect();
+        m.style.transformOrigin = `${a.left + a.width / 2 - b.left}px ${a.top > b.top ? '100%' : '0'}`;
+        m.animate([{ opacity:0, scale:.85 }, { opacity:1, scale:1 }], { duration:280, easing:EASE }); });
+    }), 0);
+  }, true);
+}
+/* ═══ WBAufbau-Ende ═══ */
+WBAufbau({ id:'tcm', flaeche:'#slides', stufen:['.slide.on .hero > *', '.slide .hero > *', '.slide .plate', '.slide .lvls', '.slide .sheet'],
+  gleiten:'.seg', menues:'.helppop,.picker' });
+</script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i class="g1"></i><i class="g2"></i></div>
@@ -7538,7 +7671,9 @@ renderStats();update();
     catch(e){q("tfFehler").textContent="Speichern fehlgeschlagen: "+e.message;return}
     if(!localStorage.getItem("wb-testcasemanager-data")){q("tfFehler").textContent="Speichern ist ohne Lizenz gesperrt.";return}
     location.reload()});
-  q("tfWeg").addEventListener("click",()=>{if(!confirm("Eigene Testfälle entfernen und wieder die Beispieltests zeigen?"))return;try{localStorage.removeItem("wb-testcasemanager-data")}catch(e){}location.reload()});
+  q("tfWeg").addEventListener("click",async()=>{let n=0;try{n=JSON.parse(localStorage.getItem("wb-testcasemanager-data")).tests.length}catch(e){}
+    if(!await WBHalten.fragen({titel:"Eigene Testfälle entfernen?",text:`${n} ${n===1?"Testfall geht":"Testfälle gehen"} auf diesem Gerät verloren, auch hier spezifizierte. Danach erscheinen wieder die Beispieltests.`,knoepfe:[{text:"Entfernen (halten)",wert:true,halten:true}]}))return;
+    try{localStorage.removeItem("wb-testcasemanager-data")}catch(e){}location.reload()});
 })();
 if(window.WBTor&&WBTor.start)WBTor.start(function(){
   const zu=WBTor.zu(),fremd=!!(SP||(AB&&AB.genutzt));
@@ -7614,7 +7749,6 @@ if(window.WBTor&&WBTor.start)WBTor.start(function(){
     offenFuer=null;hinweis(true);bauen();
   }
   function weg(id){
-    if(!confirm("Spezifizierten Testfall "+id+" löschen?"))return;
     const d=lies(TD);if(!d||!Array.isArray(d.tests))return;
     d.tests=d.tests.filter(x=>!(x.id===id&&x.spez));d.updated=new Date().toISOString();
     try{if(d.tests.length)localStorage.setItem(TD,JSON.stringify(d));else localStorage.removeItem(TD)}catch(e){}
@@ -7623,10 +7757,10 @@ if(window.WBTor&&WBTor.start)WBTor.start(function(){
   function hinweis(an){let h=document.getElementById("auHinweis");
     if(!h){h=document.createElement("p");h.id="auHinweis";h.className="lede";h.setAttribute("role","status");document.getElementById("auKpi").before(h)}
     h.innerHTML=an?'Gespeichert. Die Ebenen-Ansichten oben zeigen neue Testfälle nach dem <a href="#" onclick="location.reload();return false">Neuladen</a>.':"";}
+  WBHalten.in(sheet,"[data-weg]",b=>weg(b.dataset.weg));
   sheet.addEventListener("click",e=>{
     const n=e.target.closest("[data-neu]");if(n){offenFuer=offenFuer===n.dataset.neu?null:n.dataset.neu;bauen();
       const f=sheet.querySelector(".au-form");if(f)f.t.focus();return}
-    const w=e.target.closest("[data-weg]");if(w){weg(w.dataset.weg);return}
     if(e.target.closest("[data-abbruch]")){offenFuer=null;bauen()}
   });
   /* Lizenzlage kommt asynchron – danach einmal neu zeichnen, damit „+ Testfall“ erscheint. */
