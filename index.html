@@ -126,7 +126,8 @@ body{overflow:hidden}
 /* Auswahl in der Leiste */
 .navsel{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0;max-width:420px;margin-left:6px}
 .navsel .filter{flex:1 1 auto;min-width:0;max-width:none;width:100%;height:36px}
-@media (max-width:520px){.brand b{display:none}.navsel{margin-left:0}}
+@media (max-width:370px){.brand b{display:none}}
+@media (max-width:520px){.brand b{font-size:14px}.navsel{margin-left:0}}
 /* Ebenen-Leiste: alle drei Ebenen auf einen Blick, antippen wechselt die Ansicht */
 .lvls{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-top:12px}
 .lv-was{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:4px 12px 4px 0;min-width:0}
@@ -146,7 +147,7 @@ body{overflow:hidden}
 .hbtn{display:inline-grid;place-items:center;width:24px;height:24px;flex:none;border-radius:100px;border:1px solid var(--glass-edge);background:transparent;color:var(--text-2);
   font-family:var(--mono);font-size:12px;font-weight:500;cursor:pointer;vertical-align:3px;margin-left:8px;transition:border-color var(--t-s),color var(--t-s),background var(--t-s)}
 .hbtn:hover,.hbtn[aria-expanded="true"]{border-color:var(--line-hi);color:var(--text);background:var(--amber-soft)}
-h1 .hbtn{width:28px;height:28px;font-size:13px;vertical-align:5px;letter-spacing:0;-webkit-text-fill-color:currentColor}
+.hero-w .hbtn{width:32px;height:32px;font-size:13px}
 .helppop{position:fixed;z-index:95;width:min(440px,calc(100vw - 24px));max-height:min(72vh,560px);overflow:auto;padding:14px 16px;border-radius:15px;border:1px solid var(--glass-edge);
   background:var(--surface);box-shadow:var(--shadow-lg);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);font-size:13.5px;line-height:1.55;color:var(--text-2)}
 .helppop:focus{outline:none}
@@ -175,11 +176,14 @@ h1 .hbtn{width:28px;height:28px;font-size:13px;vertical-align:5px;letter-spacing
 .evh{font-family:var(--mono);font-size:15px;font-weight:500;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:2px}
 .evb{display:flex;flex-direction:column;gap:12px;padding-top:10px}
 .sheet.eval{gap:0}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}
-.hero>*:not(h1):not(.foldall){grid-column:1/-1}
+/* Name steht in der Kopfzeile: Titel nur noch für Vorleseprogramme */
+.nur-vorlesen{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:start}
+.hero-w{grid-column:2;grid-row:1;display:flex;gap:6px;align-items:center}
+.hero>.lvls{grid-column:1;grid-row:1;margin-top:0;min-width:0}
 .foldall{height:32px;font-size:13px;padding:0 12px;color:var(--text-2)}
 .foldall.zu svg{transform:rotate(-90deg)}
-@media (max-width:520px){.foldall span{display:none}.foldall{width:32px;padding:0;justify-content:center}}
+@media (max-width:520px){.hero-w{flex-direction:column}.foldall span{display:none}.foldall{width:32px;padding:0;justify-content:center}}
 /* Auftrag: Abdeckung L2–L4 (seit 18.11.2026) */
 .au-kopf{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}
 .au-kopf select{height:36px;padding:0 12px;border:1px solid var(--glass-edge);border-radius:100px;background:var(--glass);color:var(--text);font:inherit;max-width:100%}
@@ -1049,7 +1053,7 @@ WBAufbau({ id:'tcm', flaeche:'#slides', stufen:['.slide.on .hero > *', '.slide .
     <!-- Ebene 3 · System -->
     <div class="slide" id="s-sys" aria-label="System"><div class="wrap">
       <section class="hero">
-        <h1><span>System</span> <em>Zusammenspiel der Cluster.</em></h1>
+        <h1 class="nur-vorlesen">System</h1>
         <div class="lvls" data-i="0"></div>
       </section>
       <div class="main">
@@ -1101,7 +1105,7 @@ WBAufbau({ id:'tcm', flaeche:'#slides', stufen:['.slide.on .hero > *', '.slide .
     <!-- Ebene 2 · Cluster -->
     <div class="slide" id="s-clu" aria-label="Cluster"><div class="wrap">
       <section class="hero">
-        <h1><span>Cluster</span> <em>Zusammenspiel der Komponenten.</em></h1>
+        <h1 class="nur-vorlesen">Cluster</h1>
         <div class="lvls" data-i="1"></div>
       </section>
       <div class="main">
@@ -1142,7 +1146,7 @@ WBAufbau({ id:'tcm', flaeche:'#slides', stufen:['.slide.on .hero > *', '.slide .
     <!-- Ebene 1 · Komponente -->
     <div class="slide" id="s-kom" aria-label="Komponente"><div class="wrap">
       <section class="hero">
-        <h1><span>Komponente</span> <em>das Requirement allein.</em></h1>
+        <h1 class="nur-vorlesen">Komponente</h1>
         <div class="lvls" data-i="2"></div>
       </section>
       <div class="main">
@@ -1172,7 +1176,7 @@ WBAufbau({ id:'tcm', flaeche:'#slides', stufen:['.slide.on .hero > *', '.slide .
     <!-- Rückverfolgung über alle Ebenen -->
     <div class="slide" id="s-mat" aria-label="Matrix"><div class="wrap">
       <section class="hero">
-        <h1><span>Matrix</span> <em>Requirement zu Testfall, alle Ebenen.</em></h1>
+        <h1 class="nur-vorlesen">Matrix</h1>
         <template class="hhelp"><p><b>Rückverfolgung</b> über alle drei Ebenen: Jede Zeile ist ein SW-Requirement, jede Spalte ein Testfall. Die Σ-Spalten zeigen, ob die Ebene für dieses Requirement einen Test braucht und ob er vorhanden und aktuell ist.</p><p>Gerechnet wird je Requirement mit der eingestellten Wirktiefe, unabhängig von der Auswahl oben. Die Auswahl ist gelb hinterlegt, ihre Testfälle sind in der Kopfzeile unterstrichen.</p></template>
         <div class="lvls" data-i="3"></div>
       </section>
@@ -7547,7 +7551,7 @@ function setupFold(){
   });
   /* je Ansicht ein Schalter für alle Kästen */
   document.querySelectorAll(".slide .hero").forEach(hero=>{
-    const b=document.createElement("button");b.type="button";b.className="pill foldall";hero.insertBefore(b,hero.children[1]||null);
+    const b=document.createElement("button");b.type="button";b.className="pill foldall";const w=document.createElement("div");w.className="hero-w";const hb=hero.querySelector(":scope > .hbtn");if(hb)w.appendChild(hb);w.appendChild(b);hero.appendChild(w);
     b.addEventListener("click",()=>{const all=[...hero.closest(".slide").querySelectorAll("[data-fold]")],zu=all.some(x=>!x.classList.contains("folded"));all.forEach(x=>applyFold(x,zu))});
   });
   foldAllLabels();
@@ -7576,7 +7580,7 @@ document.addEventListener("click",e=>{const b=e.target.closest(".hbtn");if(b){if
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&hpBtn){const b=hpBtn;closeHelp();b.focus()}});
 addEventListener("resize",closeHelp);
 document.addEventListener("scroll",()=>{if(hpBtn&&Date.now()-hpT>400)closeHelp()},{capture:true,passive:true});
-const ORDER='<p class="hfoot">Die Ringe unter dem Titel sind die drei Ebenen von innen nach außen: Komponente, Cluster, System. Ausgeführt wird in dieser Reihenfolge, jede Ebene erst, wenn die darunter besteht. Auswahl ändern: auf den Namen tippen oder die Taste / drücken, ‹ › geht die geänderten Requirements durch.</p>';
+const ORDER='<p class="hfoot">Die Ringe oben sind die drei Ebenen von innen nach außen: Komponente, Cluster, System. Ausgeführt wird in dieser Reihenfolge, jede Ebene erst, wenn die darunter besteht. Auswahl ändern: auf den Namen tippen oder die Taste / drücken, ‹ › geht die geänderten Requirements durch.</p>';
 function setupHelp(){
   document.querySelectorAll("[data-fold]").forEach(sh=>{
     const h2=sh.querySelector("h2");if(!h2)return;let html="";
@@ -7588,7 +7592,7 @@ function setupHelp(){
   document.querySelectorAll(".slide").forEach(sl=>{
     const t=sl.querySelector("template.hhelp"),h1=sl.querySelector(".hero h1");if(!h1)return;
     const html=(t?t.innerHTML:"")+ORDER;if(t)t.remove();
-    h1.appendChild(mkHelp(html,h1.textContent.trim()));
+    h1.after(mkHelp(html,h1.textContent.trim()));
   });
 }
 setupHelp();
